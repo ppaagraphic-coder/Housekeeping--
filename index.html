@@ -56,7 +56,7 @@ nav button.on .nb{background:#fff;color:#14323f}
 .stpr{display:flex;align-items:center;justify-content:space-between;gap:8px}.stpr>span{font-size:15px}.sr{display:flex;gap:6px;align-items:center}.sr button{width:48px;height:48px;font-size:26px;border-radius:10px;border:1px solid #c9d0d6;background:#fff}.sr input{width:72px;height:48px;text-align:center;font-size:20px;font-weight:700}
 .cmp{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:end}.cb small{display:block;color:#5b6670;font-size:13px;margin-bottom:3px}.cb:last-child .sr{justify-content:flex-end}
 .bn{height:48px;min-width:72px;padding:0 12px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;background:#eef1f4;border-radius:10px}
-.ic{transition:opacity .2s,background .2s}.ic.done{opacity:.5;background:#f1f3f5}
+.ic{transition:opacity .2s,background .2s}.ic.done{opacity:.5;background:#f1f3f5}.ic.done:focus-within{opacity:1}
 .rbn{background:#fff7e6;border:1px solid #f0c36d;border-left:5px solid #d97706;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px}.rbn ul{margin:4px 0 6px;padding-left:20px}
 .paper{background:#fff;color:#000;border:1px solid #999;padding:14px 16px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.12)}.paper .pt{text-align:center;font-size:19px;font-weight:700;margin:8px 0 10px}
 .ff{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-bottom:8px}.fr{display:flex;gap:8px;align-items:baseline;border-bottom:1px solid #000;padding:3px 0;font-size:14px;min-height:26px}.fr>span{min-width:88px}.fr b{font-weight:600}
@@ -104,11 +104,11 @@ header .s{color:#1a1d21}
 .exs{margin:18px 0 6px;font-weight:700;color:#14323f;border-bottom:2px solid #e3e7ea;padding-bottom:3px}.exi{margin:0;padding-left:20px}.exi li{margin:5px 0}
 .ext{display:flex;align-items:flex-end;gap:5px;height:140px}.ext>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.ext i{display:block;width:100%;max-width:40px;background:#cbd5db;border-radius:4px 4px 0 0}.ext .on i{background:#0e7490}.ext small{font-size:10.5px;color:#5b6670;white-space:nowrap}.ext em{font-style:normal;font-size:10.5px;font-weight:700}
 .exr{display:grid;grid-template-columns:minmax(90px,36%) 1fr auto;align-items:center;gap:8px;margin:6px 0;font-size:14px;line-height:1.3}.exr .bg{background:#eef1f3;border-radius:6px;height:14px;overflow:hidden}.exr .bg i{display:block;height:100%;background:#0e7490}.exr b{white-space:nowrap}
-@media print{body{background:#fff}#app>*:not(#exec){display:none!important}.ex{box-shadow:none;margin:0}.noprint{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}.exs,.exr,.exk>div,.ext{break-inside:avoid}}
+@media print{body{background:#fff}#app>*:not(#exec){display:none!important}.ex{box-shadow:none;margin:0}.noprint{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}.exs,.exr,.exk>div,.ext,tr{break-inside:avoid}.exs{break-after:avoid}}
 </style></head><body>
 <div id="app"></div>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbygImheXapldiDnrjyqlm0njz9DX19l1m03CLDUoIZ-2-aEHx-1flhgy9zox3iWImcLeg/exec'; // ← วาง URL Web App จาก Apps Script (ว่าง = โหมดทดลอง เก็บในเครื่อง PIN: 1111 แม่บ้าน / 2222 สโตร์ / 9999 แอดมิน)
+const API = 'https://script.google.com/macros/s/AKfycbwa6EScxn0128p7Fi87b47kjhUgxjgY8ojx25Z8PvrwuV1bvGd_6PzAi_0p8hVVVg2bEg/exec'; // ← วาง URL Web App จาก Apps Script (ว่าง = โหมดทดลอง เก็บในเครื่อง PIN: 1111 แม่บ้าน / 2222 สโตร์ / 9999 แอดมิน)
 const Z = ['ชั้น 1','ชั้น 2','ชั้น 3','ชั้น 4','ชั้น 5','วิลล่า']; // 8+8+8+8+8 ห้อง + วิลล่า 1 ห้อง = 41 ห้อง
 const COL = ['#c2410c','#854d0e','#15803d','#0e7490','#1d4ed8','#7e22ce'];
 const DEF = ["ผ้าปูที่นอนแบบติดซิป (ด้าน A) ขนาด 183 ซม.", "ผ้าปูที่นอนแบบติดซิป (ด้าน B) ขนาด 107 ซม.", "ผ้ารองกันเปื้อนกันน้ำ ขนาด 183 ซม", "ผ้ารองกันเปื้อนกันน้ำ ขนาด 107 ซม.", "ผ้าปูที่นอนแบบรัดมุม ขนาด 183 ซม.", "ผ้าปูที่นอนแบบรัดมุม ขนาด 107 ซม.", "ปลอกผ้านวม ขนาด 80 นิ้ว", "ปลอกผ้านวม ขนาด 105 นิ้ว", "ไส้ผ้านวมไมโครไฟเบอร์ 3D ขนาด 80 นิ้ว", "ไส้ผ้านวมไมโครไฟเบอร์ 3D ขนาด 105 นิ้ว", "หมอนไมโครไฟเบอร์ ขนาด 19", "หมอนไมโครไฟเบอร์ ขนาด 19 แบบแข็ง", "ปลอกหมอนกันเปื้อนติดซิป ขนาด 19 นิ้ว", "ปลอกหมอน ขนาด 20 นิ้ว", "ผ้าขนหนูเช็ดตัว ขนาด 30", "ผ้าขนหนูเช็ดมือ ขนาด 15", "ผ้าขนหนูเช็ดหน้า ขนาด 12", "ผ้าขนหนูเช็ดเท้า ขนาด 18", "เสื้อคลุมอาบน้ำผ้าฝ้าย ขนาด 56"]
@@ -119,7 +119,7 @@ const $=id=>document.getElementById(id), today=()=>{const d=new Date();return ne
 let S=JSON.parse(localStorage.S||'null')||{cfg:[],logs:[],sends:[],rets:[],cases:[],manual:[],closes:[]},
   Q=JSON.parse(localStorage.Q||'[]'), role=localStorage.role||'', pin=localStorage.pin||'', tab='',
   D={z:0,...JSON.parse(localStorage.DQ||'{"q":{},"n":{}}'),m:today().slice(0,7)}, busy=0;
-S.moves=S.moves||[];
+S.moves=S.moves||[];S.snaps=S.snaps||[];
 const allItems=()=>(S.cfg[0]&&S.cfg[0].items)||DEF,items=()=>allItems().filter(it=>!it.del);
 const save=()=>{localStorage.S=JSON.stringify(S);localStorage.Q=JSON.stringify(Q)};
 const dq=()=>{localStorage.DQ=JSON.stringify({q:D.q,n:D.n,rc:D.rc})};
@@ -140,8 +140,8 @@ async function sync(){
   try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({pin,load:1,since:+localStorage.since||0})})).json();
     if(r.err){const k=pins();delete k[pin];localStorage.pins=JSON.stringify(k);return logout()}
     if(r.full)S=r.data;else for(const c in r.data)r.data[c].forEach(x=>{const a=S[c]=S[c]||[],i=a.findIndex(y=>y.id==x.id);i<0?a.push(x):a[i]=x});
-    S.moves=S.moves||[];if(r.ts)localStorage.since=r.ts;
-    Q.forEach(o=>{const a=S[o.c],i=a.findIndex(x=>x.id==o.r.id);i<0?a.push(o.r):a[i]=o.r});save();softRender()}catch(e){badge()}}
+    S.moves=S.moves||[];S.snaps=S.snaps||[];if(r.ts)localStorage.since=r.ts;
+    Q.forEach(o=>{const a=S[o.c],i=a.findIndex(x=>x.id==o.r.id);i<0?a.push(o.r):a[i]=o.r});if(role=='admin')autoSnap();save();softRender()}catch(e){badge()}}
 // เข้าระบบเร็ว: PIN ที่เคยเข้าสำเร็จในเครื่องนี้ → เข้าทันทีด้วยข้อมูลที่แคชไว้ แล้วโหลดข้อมูลล่าสุดเบื้องหลัง
 // PIN ใหม่ → ตรวจ PIN อย่างเดียว (check=1 ไม่ต้องโหลดข้อมูลทั้งหมด) แล้วค่อยโหลดข้อมูลเบื้องหลัง
 async function login(){
@@ -153,7 +153,7 @@ async function login(){
   if(btn){btn.disabled=true;btn.textContent='กำลังตรวจสอบ…'}
   try{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({pin:p,check:1})})).json();
     if(r.err){reset();return alert('PIN ไม่ถูกต้อง')}
-    if(r.data){S=r.data;done(r.role)}else done(r.role,1)}
+    if(r.data){S=r.data;S.moves=S.moves||[];S.snaps=S.snaps||[];done(r.role)}else done(r.role,1)}
   catch(e){reset();alert('เชื่อมต่อไม่ได้')}}
 function logout(){clrFS();localStorage.removeItem('since');role=pin='';localStorage.role=localStorage.pin='';render()}
 
@@ -205,10 +205,10 @@ const LOC=[['H','คลังโรงแรม'],['M','คลังแม่บ
 const SV={w:'ซักน้ำ',d:'ซักแห้ง'},svK=s=>s=='d'?'d':'w',price=(i,s)=>+((allItems().find(x=>x.id==i)||{})[s=='d'?'pd':'p'])||0,r2=v=>Math.round((v+Number.EPSILON)*100)/100,
   baht=v=>(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 // ยอดค้างรับรวมรายชนิด (ไม่ผูกกับใบส่งซัก): ส่ง − รับ − เคสร้านที่ปิดแล้ว − เคสรอชดใช้
-function pool(){const P={};allItems().forEach(it=>P[it.id]={sent:0,recv:0,done:0,claim:0,out:0});const add=(i,k,q)=>{if(P[i])P[i][k]+=q||0};
-  S.sends.forEach(s=>Object.keys(s.lines).forEach(i=>add(i,'sent',s.lines[i])));
-  S.rets.forEach(r=>{if(r.v==2){if(!r.void)r.lines.forEach(l=>add(l.i,'recv',l.q))}else Object.keys(r.g||{}).forEach(i=>add(i,'recv',r.g[i]))});
-  S.cases.forEach(c=>{if((c.src||'shop')!='shop'||!(c.sendId||c.pool))return;if(c.st=='closed')add(c.item,'done',c.q);else if(isPay(c))add(c.item,'claim',c.q)});
+function pool(at){const ok=d=>!at||(d||'')<=at,P={};allItems().forEach(it=>P[it.id]={sent:0,recv:0,done:0,claim:0,out:0});const add=(i,k,q)=>{if(P[i])P[i][k]+=q||0};
+  S.sends.forEach(s=>{if(ok(s.date))Object.keys(s.lines).forEach(i=>add(i,'sent',s.lines[i]))});
+  S.rets.forEach(r=>{if(!ok(r.date))return;if(r.v==2){if(!r.void||(at&&r.vdate>at))r.lines.forEach(l=>add(l.i,'recv',l.q))}else Object.keys(r.g||{}).forEach(i=>add(i,'recv',r.g[i]))});
+  S.cases.forEach(c=>{if((c.src||'shop')!='shop'||!(c.sendId||c.pool))return;if(c.st=='closed'&&ok(c.cdate))add(c.item,'done',c.q);else if(isPay(c)&&ok(c.date))add(c.item,'claim',c.q)});
   Object.values(P).forEach(p=>p.out=p.sent-p.recv-p.done-p.claim);return P}
 const nm=i=>(allItems().find(x=>x.id==i)||{n:i}).n;
 const grid=(I,T)=>`<div class="ov"><table><tr><th>รายการ</th>${Z.map(z=>`<th>${z.replace('ชั้น ','')}</th>`).join('')}<th>รวม</th></tr>${
@@ -442,7 +442,7 @@ V.ret=()=>{const d=RD(),I=allItems(),P=pool(),TO=sum(I.map(it=>P[it.id].out));
   <div class="g2f">${inp('date','วันที่รับผ้า','type="date"')}${inp('co','ร้านซัก','')}${inp('bill','เลขที่บิลของร้าน','')}
   <label class="fl"><small>เก็บผ้าที่รับเข้า</small><select onchange="rcSet('dest',this.value)">${LOC.slice(0,2).map(([k,n])=>`<option value="${k}" ${k==d.dest?'selected':''}>${n}</option>`).join('')}</select></label></div>
   <div class="stp"><span class="sn">2</span><b>รายการผ้าที่ได้รับ</b></div>
-  ${d.L.map((l,n)=>`<div class="ic"><div class="rl"><select aria-label="ประเภทผ้า" onchange="rcLine(${n},'i',this.value)">${opt(l.i)}</select><button type="button" class="s" aria-label="ลบรายการ" onclick="rcDel(${n})">✕</button></div>
+  ${d.L.map((l,n)=>`<div class="ic${l.i&&n<d.L.length-1?' done':''}"><div class="rl"><select aria-label="ประเภทผ้า" onchange="rcLine(${n},'i',this.value)">${opt(l.i)}</select><button type="button" class="s" aria-label="ลบรายการ" onclick="rcDel(${n})">✕</button></div>
   <div class="seg" id="sv${n}" role="group" aria-label="ประเภทการซัก">${Object.entries(SV).map(([k,t])=>`<button type="button" data-s="${k}" onclick="rcLine(${n},'s','${k}')">${t}</button>`).join('')}</div>
   <div class="rl2"><div class="sr"><button type="button" aria-label="ลด" onclick="rcStep(${n},-1)">−</button><input class="rq" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="จำนวนที่รับ" value="${esc(l.q)}" oninput="rcLine(${n},'q',this.value)"><button type="button" aria-label="เพิ่ม" onclick="rcStep(${n},1)">+</button></div><div class="pr" id="rp${n}"></div></div></div>`).join('')}
   <button type="button" class="s" style="width:100%" onclick="rcAdd()">＋ เพิ่มรายการผ้า</button>
@@ -551,16 +551,16 @@ function repData(m){const ms=[].concat(m),all=S.rets.filter(r=>inP(r.date,ms)).s
     bad:R.filter(r=>{const d=diffOf(r);return d.a||d.q})}}
 const AD={};
 AD.rep=()=>{const ms=periodMs(),m=periodLabel(ms),M=repData(ms),X=execData(ms,M),ST=stockRows(),I=allItems(),used=I.flatMap(it=>Object.keys(SV).filter(s=>M.by[it.id+'|'+s]).map(s=>({it,s,...M.by[it.id+'|'+s]})));
-  return repCtl()+execHtml(ms,M,X)+`<div class="card noprint"><h3>รายละเอียดประกอบ — ${m}</h3><p class="hint">ตารางด้านล่างเป็นรายละเอียดของช่วงที่เลือก (ไม่รวมในใบพิมพ์สรุปผู้บริหาร)</p></div>
-  <div class="card"><h3>การรับผ้าแต่ละครั้ง</h3><div class="ov"><table><tr><th>วันที่</th><th>เลขที่ / บิลร้าน</th><th>ชิ้น</th><th>คำนวณ<br>(บาท)</th><th>ตามบิล<br>(บาท)</th><th>ผลตรวจ</th><th></th></tr>
-  ${M.all.map(r=>{if(r.v!=2)return `<tr><td>${r.date}</td><td class="l">${esc(oldNo(r))} <small>(แบบเดิม)</small></td><td>${oldQty(r)}</td><td>-</td><td>-</td><td>-</td><td><button class="s" onclick="openPdf('ret',null,S.rets.find(y=>y.id=='${r.id}'))">PDF</button></td></tr>`;
+  const det=`<div class="exs">การรับผ้าแต่ละครั้ง</div><div class="ov"><table><tr><th>วันที่</th><th>เลขที่ / บิลร้าน</th><th>ชิ้น</th><th>คำนวณ<br>(บาท)</th><th>ตามบิล<br>(บาท)</th><th>ผลตรวจ</th><th class="noprint"></th></tr>
+  ${M.all.map(r=>{if(r.v!=2)return `<tr><td>${r.date}</td><td class="l">${esc(oldNo(r))} <small>(แบบเดิม)</small></td><td>${oldQty(r)}</td><td>-</td><td>-</td><td>-</td><td class="noprint"><button class="s" onclick="openPdf('ret',null,S.rets.find(y=>y.id=='${r.id}'))">PDF</button></td></tr>`;
     const d=diffOf(r);return `<tr${r.void?' style="opacity:.45;text-decoration:line-through"':''}><td>${r.date}</td><td class="l">${r.no}<br><small>${esc(r.bill||'-')} · ${esc(r.co||'-')}</small></td><td>${r.qty}</td><td>${baht(r.calc)}</td><td><b>${baht(r.billAmt)}</b></td>
     <td>${r.void?'ยกเลิก':!d.a&&!d.q?'<span class="tag ok">ตรง</span>':`<span class="tag">ต่าง ${d.a?(d.a>0?'+':'')+baht(d.a):(d.q>0?'+':'')+d.q+' ชิ้น'}</span>`}${r.note?`<br><small>${esc(r.note)}</small>`:''}</td>
-    <td style="white-space:nowrap"><button class="s" onclick="openPdf('bill',null,S.rets.find(y=>y.id=='${r.id}'))">PDF</button>${r.void?'':` <button class="s" style="color:#b42318" onclick="voidRet('${r.id}')">ยกเลิก</button>`}</td></tr>`}).join('')||'<tr><td colspan="7">ยังไม่มีการรับผ้าในช่วงนี้</td></tr>'}
-  ${M.R.length?`<tr><td colspan="2" class="l"><b>รวม</b></td><td><b>${M.qty}</b></td><td><b>${baht(M.calc)}</b></td><td><b>${baht(M.amt)}</b></td><td colspan="2"></td></tr>`:''}</table></div></div>
-  <div class="card"><h3>ค่าซักแยกตามชนิดผ้า — ${m}</h3>${used.length?`<div class="k">${Object.entries(SV).map(([k,t])=>`<div>${t} (${M.sv(k).q} ชิ้น)<b>${baht(M.sv(k).a)}</b></div>`).join('')}</div>
-  <div class="ov" style="margin-top:8px"><table><tr><th>รายการ</th><th>ประเภท</th><th>ชิ้น</th><th>บาท<br><small>ตามราคาที่ตั้ง</small></th></tr>${used.map(u=>`<tr><td class="l">${esc(u.it.n)}</td><td style="white-space:nowrap">${SV[u.s]}</td><td>${u.q}</td><td>${baht(u.a)}</td></tr>`).join('')}<tr><td class="l" colspan="2"><b>รวม</b></td><td><b>${sum(used.map(u=>u.q))}</b></td><td><b>${baht(M.calc)}</b></td></tr></table></div>`:'<p class="em">ไม่มีข้อมูล</p>'}</div>
-  <div class="card"><h3>ผ้าค้างสะสมที่ร้านซัก (ณ ปัจจุบัน)</h3>${shopTable()}</div>`};
+    <td class="noprint" style="white-space:nowrap"><button class="s" onclick="openPdf('bill',null,S.rets.find(y=>y.id=='${r.id}'))">PDF</button>${r.void?'':` <button class="s" style="color:#b42318" onclick="voidRet('${r.id}')">ยกเลิก</button>`}</td></tr>`}).join('')||'<tr><td colspan="7">ยังไม่มีการรับผ้าในช่วงนี้</td></tr>'}
+  ${M.R.length?`<tr><td colspan="2" class="l"><b>รวม</b></td><td><b>${M.qty}</b></td><td><b>${baht(M.calc)}</b></td><td><b>${baht(M.amt)}</b></td><td colspan="2"></td></tr>`:''}</table></div>
+  <div class="exs">ค่าซักแยกตามชนิดผ้า — ${m}</div>${used.length?`<div class="k">${Object.entries(SV).map(([k,t])=>`<div>${t} (${M.sv(k).q} ชิ้น)<b>${baht(M.sv(k).a)}</b></div>`).join('')}</div>
+  <div class="ov" style="margin-top:8px"><table><tr><th>รายการ</th><th>ประเภท</th><th>ชิ้น</th><th>บาท<br><small>ตามราคาที่ตั้ง</small></th></tr>${used.map(u=>`<tr><td class="l">${esc(u.it.n)}</td><td style="white-space:nowrap">${SV[u.s]}</td><td>${u.q}</td><td>${baht(u.a)}</td></tr>`).join('')}<tr><td class="l" colspan="2"><b>รวม</b></td><td><b>${sum(used.map(u=>u.q))}</b></td><td><b>${baht(M.calc)}</b></td></tr></table></div>`:'<p class="em">ไม่มีข้อมูล</p>'}
+  <div class="exs">ผ้าค้างสะสมที่ร้านซัก (ณ ปัจจุบัน)</div>${shopTable()}`;
+  return repCtl()+execHtml(ms,M,X,det)};
 // ---- รายงานสรุปผู้บริหาร ----
 const kfmt=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1000?(v/1000).toFixed(1)+'k':String(Math.round(v)),
   exd=(c,p,mode)=>{if(!p)return `<span class="exd n">${c?'ไม่มีข้อมูลช่วงก่อน':'–'}</span>`;const v=(c-p)/p*100,up=v>0,cls=Math.abs(v)<.05?'n':mode=='c'?(up?'bad':'good'):'n';return `<span class="exd ${cls}">${up?'▲':v<0?'▼':'■'} ${Math.abs(v).toFixed(1)}% <small>เทียบช่วงก่อน</small></span>`};
@@ -577,7 +577,7 @@ function execData(ms,M){const L=ms.length,pv=ms.map(m=>addM(m,-L)),P=repData(pv)
   const top=Object.entries(by).sort((a,b)=>b[1].a-a[1].a).slice(0,5),B=balances(),pr=[0,0];
   items().forEach(it=>Z.forEach((_,z)=>{const p=(it.par||[])[z]||0;if(p){pr[1]++;if(B[it.id]['F'+z]<p)pr[0]++}}));
   return{P,pv,tr,fl,cb,comp,top,pr,col:sum(fl),dmg:sum(Object.values(cb)),diff:r2(sum(M.bad.map(r=>(+r.billAmt||0)-(+r.calc||0))))}}
-function execHtml(ms,M,X){const L=ms.length,lb=periodLabel(ms),pl=periodLabel(X.pv),P=X.P,net=r2(M.amt-X.comp),ST=stockRows(),T=k=>sum(ST.map(r=>r[k])),out=sum(Object.values(pool()).map(p=>p.out)),openC=openCases().length,
+function execHtml(ms,M,X,det){const L=ms.length,lb=periodLabel(ms),pl=periodLabel(X.pv),P=X.P,net=r2(M.amt-X.comp),ST=stockRows(),T=k=>sum(ST.map(r=>r[k])),out=sum(Object.values(pool()).map(p=>p.out)),openC=openCases().length,
   d=today().split('-'),dt=d[2]+'/'+d[1]+'/'+(+d[0]+543),mx=Math.max(1,...X.tr.map(t=>t.a)),
   avg=M.qty?M.amt/M.qty:0,avgP=P.qty?P.amt/P.qty:0,
   bars=a=>{const mx=Math.max(1,...a.map(x=>x[1]));return a.map(([n,v,t,c])=>`<div class="exr"><span>${n}</span><span class="bg"><i style="width:${v?Math.max(2,v/mx*100):0}%${c?';background:'+c:''}"></i></span><b>${t}</b></div>`).join('')||'<p class="em">ไม่มีข้อมูล</p>'},
@@ -600,7 +600,8 @@ function execHtml(ms,M,X){const L=ms.length,lb=periodLabel(ms),pl=periodLabel(X.
   <div class="exs">ผ้าที่เก็บจากแต่ละชั้น (ชิ้น)</div>${bars(Z.map((z,i)=>[z,X.fl[i],X.fl[i].toLocaleString('en-US'),COL[i]]))}
   <div class="exs">ผ้าคราบ / ขาด / สูญหาย ที่แจ้งในช่วงนี้</div>${bars(Object.entries(X.cb).map(([k,v])=>[k,v,v+' ชิ้น','#b42318']))}
   <div class="exs">สถานะปัจจุบัน ณ ${dt}</div><div class="exk">${kp('คลังโรงแรม (ชิ้น)',T('H'))}${kp('คลังแม่บ้าน (ชิ้น)',T('M'))}${kp('คลังชั้นรวม (ชิ้น)',T('F'))}${kp('ค้างที่ร้านซัก (ชิ้น)',out,'',out?'#b45309':'')}</div>
-  <div class="exs">ผ้าในคลัง (ณ ปัจจุบัน ${dt})</div>${stockTable(ST)}
+  ${stockMonthly(ms)}
+  ${det||''}
   <p class="hint" style="margin-top:12px">ค่าซัก = ยอดตามบิลร้านซักของใบรับผ้าที่ไม่ยกเลิก · ผ้าที่ซัก = ชิ้นที่รับคืน${M.old.length?` · มีใบรับแบบเดิม ${M.old.length} ครั้ง ซึ่งไม่มียอดบิล จึงไม่รวมในค่าซัก`:''} · สถานะคลัง/ผ้าค้าง = ยอด ณ ปัจจุบัน</p></div></div></div>`}
 function repCtl(){const m=D.m||today().slice(0,7),[n,u]=periodN(),
   yrs=[...new Set([].concat(S.rets,S.logs,S.cases).map(x=>(x.date||'').slice(0,4)).concat([today().slice(0,4),m.slice(0,4)]).filter(y=>/^\d{4}$/.test(y)))].sort().reverse(),
@@ -610,6 +611,29 @@ function repCtl(){const m=D.m||today().slice(0,7),[n,u]=periodN(),
   <p style="margin:6px 0">${u=='y'?`นับถึงปี <select aria-label="ปี" onchange="D.m=this.value+'-'+D.m.slice(5);render()">${yrs.map(y=>`<option value="${y}"${y==m.slice(0,4)?' selected':''}>พ.ศ. ${+y+543}</option>`).join('')}</select> (ม.ค.–ธ.ค.)`:`นับย้อนหลังถึงเดือน <input type="month" value="${m}" onchange="D.m=this.value||today().slice(0,7);render()">`}</p>
   <p class="hint">ช่วงที่แสดง: <b>${periodLabel(periodMs())}</b></p>
   <button class="p" onclick="window.print()">🖨 พิมพ์ / บันทึกเป็น PDF ส่งผู้บริหาร</button><button class="p" style="background:#0e7490" onclick="repCsv()">⬇ ดาวน์โหลด CSV (Excel)</button></div>`}
+// ---- ผ้าในคลังรายเดือน: บันทึกยอดสิ้นเดือน (snaps) ----
+const monthEnd=m=>m+'-'+String(new Date(+m.slice(0,4),+m.slice(5),0).getDate()).padStart(2,'0');
+function monthRows(m){if(m>=today().slice(0,7))return{rows:stockRows(),src:'live'};const sn=(S.snaps||[]).find(x=>x.month==m);
+  if(sn)return{rows:sn.rows.map(x=>({...x,it:{id:x.i,n:x.n}})),src:'snap'};return{rows:stockRows(monthEnd(m)),src:'calc'}}
+const snapRec=m=>({id:'sn'+m,month:m,saved:today(),rows:stockRows(monthEnd(m)).map(r=>({i:r.it.id,n:r.it.n,H:r.H,M:r.M,F:r.F,D:r.D,S:r.S,all:r.all}))});
+// ขึ้นเดือนใหม่ → บันทึกยอดสิ้นเดือนของเดือนที่ผ่านมาให้อัตโนมัติ (คำนวณจากรายการที่มีวันที่ จึงไม่ต้องเปิดแอปตอนสิ้นเดือน)
+function autoSnap(){if(role!='admin')return;const cur=today().slice(0,7),ds=[].concat(S.moves,S.rets,S.logs,S.sends,S.cases).map(x=>((x&&x.date)||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort();
+  if(!ds.length)return;S.snaps=S.snaps||[];const have=new Set(S.snaps.map(x=>x.month)),lim=addM(cur,-36);
+  for(let m=ds[0]<lim?lim:ds[0];m<cur;m=addM(m,1))if(!have.has(m))up('snaps',snapRec(m))}
+async function resnap(m){if(!await ask('คำนวณยอดสิ้นเดือน '+thM(m)+' ใหม่จากรายการปัจจุบัน?\nยอดที่บันทึกไว้เดิมจะถูกแทนที่'))return;up('snaps',snapRec(m));render();toast('✓ บันทึกยอดสิ้นเดือนใหม่แล้ว',1)}
+function stockMonthly(ms){const cur=today().slice(0,7),mm=ms.filter(m=>m<=cur),d=today().split('-'),dt=d[2]+'/'+d[1]+'/'+(+d[0]+543);
+  if(!mm.length)return '<div class="exs">ผ้าในคลัง</div><p class="em">ช่วงที่เลือกยังไม่ถึง</p>';
+  const R={};mm.forEach(m=>R[m]=monthRows(m));
+  const K=['H','M','F','D','S','all'],KN={H:'คลังโรงแรม',M:'คลังแม่บ้าน',F:'คลังชั้นรวม',D:'รอส่งซัก',S:'ที่ร้านซัก',all:'รวมทั้งหมด'},mk=K.includes(D.sk)?D.sk:'all',sel=mm.includes(D.sm)?D.sm:mm[mm.length-1],
+    lab=m=>TS[+m.slice(5)-1]+' '+String(+m.slice(0,4)+543).slice(2)+(m==cur?'*':''),ST_={live:'ถึงวันนี้ (ยังไม่ปิดเดือน)',snap:'บันทึกสิ้นเดือนแล้ว ✓',calc:'คำนวณจากรายการ'},
+    T=(m,k)=>sum(R[m].rows.map(r=>r[k])),mx=mm.slice(-12),nmap={},cv=(m,i,k)=>{const r=R[m].rows.find(x=>x.it.id==i);return r?r[k]:0};
+  mx.forEach(m=>R[m].rows.forEach(r=>{nmap[r.it.id]=r.it.n}));
+  const ids=Object.keys(nmap).filter(i=>mx.some(m=>cv(m,i,mk)));
+  return `<div class="exs">ผ้าในคลัง รายเดือน (ยอดสิ้นเดือน)</div><p class="hint">บันทึกยอดทุกสิ้นเดือน · เดือนที่มี * = เดือนปัจจุบัน นับถึงวันนี้ และจะถูกบันทึกอัตโนมัติเมื่อขึ้นเดือนใหม่</p>
+  <div class="ov"><table><tr><th>เดือน</th>${K.map(k=>`<th>${KN[k]}</th>`).join('')}<th>สถานะ</th></tr>${mm.map(m=>`<tr><td class="l">${thM(m)}${m==cur?' *':''}</td>${K.map(k=>`<td${neg(T(m,k))}>${k=='all'?'<b>'+T(m,k)+'</b>':T(m,k)}</td>`).join('')}<td><small>${ST_[R[m].src]}</small></td></tr>`).join('')}</table></div>
+  <div class="exs">ผ้าแต่ละรายการ เดือนต่อเดือน — ${KN[mk]} <select class="noprint" aria-label="ประเภทยอด" onchange="D.sk=this.value;render()">${K.map(k=>`<option value="${k}"${k==mk?' selected':''}>${KN[k]}</option>`).join('')}</select></div>${mm.length>12?'<p class="hint">แสดง 12 เดือนล่าสุดของช่วง</p>':''}
+  ${ids.length?`<div class="ov"><table style="font-size:12px"><tr><th>รายการ</th>${mx.map(m=>`<th>${lab(m)}</th>`).join('')}</tr>${ids.map(i=>`<tr><td class="l">${esc(nmap[i])}</td>${mx.map(m=>{const v=cv(m,i,mk);return `<td${neg(v)}>${v}</td>`}).join('')}</tr>`).join('')}<tr><td class="l"><b>รวม</b></td>${mx.map(m=>`<td><b>${T(m,mk)}</b></td>`).join('')}</tr></table></div>`:'<p class="em">ไม่มีข้อมูล</p>'}
+  <div class="exs">ตารางผ้าในคลัง ณ ${sel==cur?'ปัจจุบัน '+dt:'สิ้นเดือน '+thM(sel)} <select class="noprint" aria-label="เดือน" onchange="D.sm=this.value;render()">${mm.map(m=>`<option value="${m}"${m==sel?' selected':''}>${thM(m)}${m==cur?' (ปัจจุบัน)':''}</option>`).join('')}</select>${R[sel].src=='live'?'':` <button type="button" class="s noprint" onclick="resnap('${sel}')">↻ คำนวณใหม่</button>`}</div>${stockTable(R[sel].rows)}`}
 async function voidRet(id){const r=S.rets.find(x=>x.id==id);if(!r||r.void||!await ask(`ยกเลิกใบรับ ${r.no}?\nยอดจะกลับไปค้างที่ร้าน และหักออกจาก${locN(r.dest)}`))return;r.void=1;r.vdate=today();up('rets',r);render()}
 // ตั้งราคาต่อชิ้น: ซักน้ำ (p) และ ซักแห้ง (pd)
 const PF=[['p','ซักน้ำ'],['pd','ซักแห้ง']];
@@ -656,7 +680,7 @@ async function resetData(mode){const all=mode=='all';
     if(r.err)return alert('PIN ไม่ถูกต้อง — ออกจากระบบแล้วเข้าใหม่');
     if(!r.ok)return alert('ล้างไม่สำเร็จ ลองใหม่อีกครั้ง (ข้อมูลยังไม่ถูกลบ)')}
   const keep=all?null:balances();
-  Q=[];['logs','sends','rets','cases','manual','closes'].concat(all?['cfg','moves']:[]).forEach(c=>S[c]=[]);
+  Q=[];['logs','sends','rets','cases','manual','closes'].concat(all?['cfg','moves','snaps']:[]).forEach(c=>S[c]=[]);
   clrFS();localStorage.removeItem('since');D={z:0,q:{},n:{},m:today().slice(0,7)};localStorage.removeItem('DQ');save();
   if(keep){const now=balances();Object.keys(keep).forEach(i=>LOC.forEach(([l])=>{const d=keep[i][l]-now[i][l];if(d)up('moves',{id:uid(),date:today(),item:i,type:'adj',loc:l,d,auto:1,note:'ยกยอดคลังหลังล้างข้อมูล',by:'ระบบ'})}))}
   render();alert('ล้างข้อมูลเรียบร้อย')}
@@ -679,13 +703,13 @@ function addDmg(){const q=+$('dm_q').value||0;if(q<=0)return alert('กรอก
 // ---- 3. คลังผ้า: คลังโรงแรม / คลังแม่บ้าน / คลังแต่ละชั้น ----
 // เส้นทางผ้า: คลังโรงแรม → คลังแม่บ้าน → คลังชั้น → (เก็บผ้า) รอส่งซัก → (ส่งซัก) ที่ร้าน → (รับคืน) คลังแม่บ้าน/โรงแรม
 const MT={buy:'ซื้อเพิ่ม',cut:'ตัดออก (ชำรุด/หาย)',tr:'โอนระหว่างคลัง',adj:'ปรับยอดตรวจนับ',repl:'ร้านซักทดแทนด้วยผ้า',back:'ได้ผ้าคืนจากเคส',use:'เบิกไปใช้ (แบบเดิม)'},VS={};
-function balances(){const B={};allItems().forEach(it=>{B[it.id]=Object.fromEntries(LOC.map(l=>[l[0],0]));B[it.id].H=it.stock||0;B[it.id].M=it.stockM||0});
+function balances(at){const ok=d=>!at||(d||'')<=at,B={};allItems().forEach(it=>{B[it.id]=Object.fromEntries(LOC.map(l=>[l[0],0]));B[it.id].H=it.stock||0;B[it.id].M=it.stockM||0});
   const add=(i,l,q)=>{if(B[i]&&l in B[i])B[i][l]+=q};
-  S.moves.forEach(m=>{if(m.void)return;if(m.type=='tr'){add(m.item,m.from,-m.q);add(m.item,m.to,m.q)}else add(m.item,m.loc||'H',m.d||0)});
-  S.rets.forEach(r=>{if(r.v==2&&!r.void)r.lines.forEach(l=>add(l.i,r.dest||'M',l.q))});
-  S.logs.forEach(l=>{if(l.wh)Object.keys(l.q).forEach(i=>add(i,'F'+l.z,-l.q[i]))}); // นับเฉพาะการเก็บผ้าที่บันทึกด้วยระบบคลังใหม่
+  S.moves.forEach(m=>{if(m.void||!ok(m.date))return;if(m.type=='tr'){add(m.item,m.from,-m.q);add(m.item,m.to,m.q)}else add(m.item,m.loc||'H',m.d||0)});
+  S.rets.forEach(r=>{if(r.v==2&&(!r.void||(at&&r.vdate>at))&&ok(r.date))r.lines.forEach(l=>add(l.i,r.dest||'M',l.q))});
+  S.logs.forEach(l=>{if(l.wh&&ok(l.date))Object.keys(l.q).forEach(i=>add(i,'F'+l.z,-l.q[i]))}); // นับเฉพาะการเก็บผ้าที่บันทึกด้วยระบบคลังใหม่
   return B}
-function stockRows(){const B=balances(),P=pool();return allItems().map(it=>{const b=B[it.id],F=sum(Z.map((_,z)=>b['F'+z])),Dq=sum(S.logs.filter(l=>!l.sendId).map(l=>l.q[it.id]||0)),Sq=P[it.id].out;
+function stockRows(at){const ok=d=>!at||(d||'')<=at,B=balances(at),P=pool(at);return allItems().map(it=>{const b=B[it.id],F=sum(Z.map((_,z)=>b['F'+z])),Dq=sum(S.logs.filter(l=>ok(l.date)&&(!l.sendId||(at&&((S.sends.find(x=>x.id==l.sendId)||{}).date||'')>at))).map(l=>l.q[it.id]||0)),Sq=P[it.id].out;
   return {it,b,H:b.H,M:b.M,F,D:Dq,S:Sq,all:b.H+b.M+F+Dq+Sq}}).filter(r=>!r.it.del||r.D||r.S||Object.values(r.b).some(v=>v))}
 const neg=v=>v<0?' style="color:#b42318;font-weight:700"':'';
 function stockTable(R){const K=['H','M','F','D','S','all'];return `<div class="ov"><table class="stk"><tr><th>รายการ</th><th>คลัง<br>โรงแรม</th><th>คลัง<br>แม่บ้าน</th><th>คลังชั้น<br>รวม</th><th>รอ<br>ส่งซัก</th><th>ที่<br>ร้าน</th><th>รวม<br>ทั้งหมด</th></tr>
@@ -776,6 +800,7 @@ function render(){snap();
   if(!role){$('app').innerHTML=`<div class="card" style="max-width:320px;margin:60px auto"><h3>🧺 ผ้าซักโรงแรม</h3>
     <input id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()" style="width:100%"><button class="p" onclick="login()">เข้าสู่ระบบ</button>
     ${API?'':'<p><small>โหมดทดลอง (ยังไม่ตั้ง API): 1111 แม่บ้าน · 2222 สโตร์ · 9999 แอดมิน</small></p>'}</div>`;return}
+  if(role=='admin'&&!API)autoSnap();
   const t=TABS[role];if(!t.includes(tab))tab=t[0];
   $('app').innerHTML=`<div id="top"><header><b>🧺 ผ้าซักโรงแรม</b><span><span id="bd"></span> <button class="s" aria-label="ซิงก์" onclick="sync()">⟳</button> <button class="s" style="margin-left:16px" onclick="ask('ออกจากระบบ?').then(v=>v&&logout())">ออก</button></span></header>
   <nav>${t.map(k=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render();scrollTo(0,0)">${TN[k]}${bdg(k)}</button>`).join('')}</nav></div>`+alertBar()+V[tab]();
