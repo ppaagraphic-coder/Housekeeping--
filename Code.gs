@@ -1,7 +1,7 @@
 // วางในชีตที่จะใช้เก็บข้อมูล: Extensions > Apps Script > วางไฟล์นี้ > Deploy > Web app
 // (Execute as: Me, Who has access: Anyone) แล้วนำ URL ไปใส่ API ใน index.html
 // เมื่อแก้ไฟล์นี้ ต้อง Deploy > Manage deployments > ✎ > Version: New version > Deploy
-const PINS = { '1111': 'hk', '2222': 'store', '9999': 'admin' }; // เปลี่ยน PIN ก่อนใช้งานจริง
+const PINS = { '': 'hk', '': 'store', '': 'admin' }; // เปลี่ยน PIN ก่อนใช้งานจริง
 const COLLS = ['cfg', 'logs', 'sends', 'rets', 'cases', 'manual', 'closes', 'moves']; // moves = สมุดเคลื่อนไหวผ้าในคลัง (ซื้อ/ตัดออก/ตรวจนับ)
 
 function sh(n) {
