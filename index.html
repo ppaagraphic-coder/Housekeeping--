@@ -498,7 +498,9 @@ async function billCanvas(M){
   const ld=u=>new Promise(res=>{if(!u)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u});
   const [hdr,ib,ia]=await Promise.all([ld(HDR),ld(r.rb),ld(r.ra)]);
   const MX=8,CW=281;x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  const tx=(t,px,py,s,al,b,mw,col)=>{x.font=`${b?'bold ':''}${s*K}px ${FF}`;x.fillStyle=col||'#000';x.textAlign=al||'left';x.textBaseline='middle';x.fillText(String(t),px*K,py*K,mw?mw*K:undefined)},
+  const tx=(t,px,py,s,al,b,mw,col)=>{t=String(t);x.font=`${b?'bold ':''}${s*K}px ${FF}`;x.fillStyle=col||'#000';x.textAlign='left';x.textBaseline='middle';
+      const w=x.measureText(t).width,lim=mw?mw*K:0,sc=lim&&w>lim?lim/w:1,dw=w*sc;let X=px*K;if(al=='center')X-=dw/2;else if(al=='right')X-=dw;
+      if(sc<1){x.save();x.translate(X,py*K);x.scale(sc,1);x.fillText(t,0,0);x.restore()}else x.fillText(t,X,py*K)},
     ln=(a,b,d,e,w)=>{x.lineWidth=(w||.26)*K;x.strokeStyle='#000';x.beginPath();x.moveTo(a*K,b*K);x.lineTo(d*K,e*K);x.stroke()};
   let y=7;if(hdr){const hh=CW*92/1400;x.drawImage(hdr,MX*K,y*K,CW*K,hh*K);y+=hh+2}
   tx(M.title+(r.void?' (ยกเลิกแล้ว)':''),MX+CW/2,y+3,5,'center',1);y+=9;
