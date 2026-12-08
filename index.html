@@ -47,6 +47,7 @@ nav button.on .nb{background:#fff;color:#14323f}
 .bar button{background:#0e7c66;color:#fff;border:0;border-radius:8px;padding:11px 14px;font-weight:600;white-space:nowrap}
 .ic{border:1px solid #dde1e5;border-radius:10px;padding:10px;margin:8px 0}
 .ih{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ih .s:disabled{opacity:.3}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.g2 small{display:block;color:#5b6670;line-height:1.25;margin-bottom:2px}.g2 input{width:100%;text-align:center;height:48px;font-weight:700;font-size:18px}
 .g3 small{display:block;color:#5b6670}
@@ -847,11 +848,11 @@ VS.cnt=()=>{const B=balances(),l=LOC.some(x=>x[0]==D.cl)?D.cl:'H',I=allItems().f
   <div class="g2f"><label class="fl"><small>คลัง</small><select onchange="D.cl=this.value;clrFS();render()">${LOC.map(([k,n])=>`<option value="${k}" ${k==l?'selected':''}>${n}</option>`).join('')}</select></label><label class="fl"><small>ผู้นับ</small><input value="${esc(D.by||'')}" oninput="D.by=this.value"></label></div>
   <div class="ov" style="margin-top:8px"><table><tr><th>รายการ</th><th>ในระบบ</th><th>นับได้</th><th>ต่าง</th></tr>${I.map(it=>`<tr><td class="l">${esc(it.n)}</td><td>${B[it.id][l]}</td><td><input class="ctv" data-i="${it.id}" id="ct${it.id}" type="number" inputmode="numeric" min="0" aria-label="นับได้ ${esc(it.n)}" style="width:70px" oninput="ctUp('${it.id}',${B[it.id][l]})"></td><td id="cd${it.id}"></td></tr>`).join('')}</table></div>
   <button class="p" onclick="saveCnt('${l}')">บันทึกผลตรวจนับ ${locN(l)}</button></div>`};
-VS.set=()=>{const I=D.cfg||allItems(),del=I.map((it,k)=>[it,k]).filter(x=>x[0].del);let n=0;
+VS.set=()=>{const I=D.cfg||allItems(),del=I.map((it,k)=>[it,k]).filter(x=>x[0].del),T=I.length-del.length;let n=0;
   const num=(lb,v,call,col)=>`<label><small${col?` style="color:${col};font-weight:700"`:''}>${lb}</small><input type="number" inputmode="numeric" min="0" value="${v||0}" aria-label="${lb}" onfocus="this.select()" oninput="${call}"></label>`,
     CL=LOC.filter(l=>l[0][0]!='F'),FL=LOC.filter(l=>l[0][0]=='F');
-  return `<div class="card"><h3>ตั้งค่าจำนวนผ้า / par</h3>${D.cfg?'<div class="rem warn">● มีการแก้ไขที่ยังไม่ได้กดบันทึก</div>':''}<p class="hint">กรอก <b>ยอดตั้งต้น</b> = จำนวนผ้าที่มีอยู่จริงในแต่ละคลังตอนเริ่มใช้ระบบ (คลังโรงแรม / แม่บ้าน / บ้านพี่ดาว / แต่ละชั้น) · หลังเริ่มใช้แล้ว ให้ปรับยอดผ่าน "โอนผ้า" "ซื้อ/ตัดออก" หรือ "ตรวจนับ" (ถ้าแก้ยอดตั้งต้นย้อนหลัง ยอดปัจจุบันจะขยับตามส่วนต่างทันที) · par = จำนวนมาตรฐานประจำแต่ละชั้น · การเพิ่ม/ลบ/แก้ไข มีผลเมื่อกด "บันทึก"</p>
-  ${I.map((it,k)=>it.del?'':`<div class="ic pc"><div class="ih"><b>รายการที่ ${++n}</b><button type="button" class="s" style="color:#b42318" aria-label="ลบรายการที่ ${n}" onclick="delItem(${k})">✕ ลบ</button></div>
+  return `<div class="card"><h3>ตั้งค่าจำนวนผ้า / par</h3>${D.cfg?'<div class="rem warn">● มีการแก้ไขที่ยังไม่ได้กดบันทึก</div>':''}<p class="hint">กรอก <b>ยอดตั้งต้น</b> = จำนวนผ้าที่มีอยู่จริงในแต่ละคลังตอนเริ่มใช้ระบบ (คลังโรงแรม / แม่บ้าน / บ้านพี่ดาว / แต่ละชั้น) · หลังเริ่มใช้แล้ว ให้ปรับยอดผ่าน "โอนผ้า" "ซื้อ/ตัดออก" หรือ "ตรวจนับ" (ถ้าแก้ยอดตั้งต้นย้อนหลัง ยอดปัจจุบันจะขยับตามส่วนต่างทันที) · par = จำนวนมาตรฐานประจำแต่ละชั้น · การเพิ่ม/ลบ/แก้ไข/สลับตำแหน่ง (▲▼) มีผลเมื่อกด "บันทึก" · ลำดับที่จัดไว้ใช้ทุกหน้าและ PDF</p>
+  ${I.map((it,k)=>it.del?'':`<div class="ic pc" id="pc${k}"><div class="ih"><b>รายการที่ ${++n}</b><span style="display:flex;gap:6px"><button type="button" class="s" aria-label="เลื่อนรายการที่ ${n} ขึ้น" onclick="moveItem(${k},-1)"${n==1?' disabled':''}>▲</button><button type="button" class="s" aria-label="เลื่อนรายการที่ ${n} ลง" onclick="moveItem(${k},1)"${n==T?' disabled':''}>▼</button><button type="button" class="s" style="color:#b42318" aria-label="ลบรายการที่ ${n}" onclick="delItem(${k})">✕ ลบ</button></span></div>
   <textarea class="pnm" rows="1" aria-label="ชื่อรายการ" placeholder="ชื่อรายการผ้า" onkeydown="if(event.key==='Enter')event.preventDefault()" oninput="ed(${k},'n',this.value.replace(/\\n/g,' '));grow(this)">${esc(it.n)}</textarea>
   <span class="pcap">ยอดตั้งต้น — คลังส่วนกลาง</span><div class="pgr g3">${CL.map(([l,nm_])=>num(nm_.replace('คลัง',''),ini(it,l),`edi(${k},'${l}',+this.value)`)).join('')}</div>
   <span class="pcap">ยอดตั้งต้น — ผ้าที่อยู่ในคลังแต่ละชั้น</span><div class="pgr g6">${FL.map(([l],j)=>num(Z[j],ini(it,l),`edi(${k},'${l}',+this.value)`,COL[j])).join('')}</div>
@@ -874,6 +875,7 @@ async function delItem(k){const it=(D.cfg||allItems())[k];if(!it)return;
   const U=itemUse(it);if(U.length)return alert('ยังลบ "'+it.n+'" ไม่ได้ เพราะยังมียอด:\n'+U.join('\n')+'\nทำให้เป็น 0 ก่อน (ส่งซัก / รับคืน / ตรวจนับ)');
   if(!await ask('ลบรายการ "'+it.n+'" ?\nประวัติและเอกสารเดิมยังอยู่ · มีผลเมื่อกดบันทึก'))return;
   const x=draft().find(x=>x.id==it.id);if(x)x.del=1;render()}
+function moveItem(k,d){const I=draft();let j=k+d;while(I[j]&&I[j].del)j+=d;if(!I[j])return;[I[k],I[j]]=[I[j],I[k]];render();const e=$('pc'+j);if(e)e.scrollIntoView({block:'center'})}
 function undelItem(k){draft()[k].del=0;render()}
 function cancelCfg(){D.cfg=null;render()}
 function addMv(){const q=+$('mv_q').value||0;if(q<=0||!Number.isInteger(q))return alert('กรอกจำนวนเป็นจำนวนเต็ม');const t=$('mv_t').value;up('moves',{id:uid(),date:$('mv_d').value||today(),item:$('mv_i').value,type:t,loc:$('mv_l').value,d:(t=='cut'?-1:1)*q,note:$('mv_n').value.trim(),by:D.by||''});clrFS();render();toast('✓ บันทึกแล้ว',1)}
