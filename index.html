@@ -209,11 +209,15 @@ const LOC=[['H','คลังโรงแรม'],['M','คลังแม่บ
 const SV={w:'ซักน้ำ',d:'ซักแห้ง'},svK=s=>s=='d'?'d':'w',price=(i,s)=>+((allItems().find(x=>x.id==i)||{})[s=='d'?'pd':'p'])||0,r2=v=>Math.round((v+Number.EPSILON)*100)/100,
   baht=v=>(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 // ยอดค้างรับรวมรายชนิด (ไม่ผูกกับใบส่งซัก): ส่ง − รับ − เคสร้านที่ปิดแล้ว − เคสรอชดใช้
-function pool(at){const ok=d=>!at||(d||'')<=at,P={};allItems().forEach(it=>P[it.id]={sent:0,recv:0,done:0,claim:0,out:0});const add=(i,k,q)=>{if(P[i])P[i][k]+=q||0};
-  S.sends.forEach(s=>{if(ok(s.date))Object.keys(s.lines).forEach(i=>add(i,'sent',s.lines[i]))});
-  S.rets.forEach(r=>{if(!ok(r.date))return;if(r.v==2){if(!r.void||(at&&r.vdate>at))r.lines.forEach(l=>add(l.i,'recv',l.q))}else Object.keys(r.g||{}).forEach(i=>add(i,'recv',r.g[i]))});
-  S.cases.forEach(c=>{if((c.src||'shop')!='shop'||!(c.sendId||c.pool))return;if(c.st=='closed'&&ok(c.cdate))add(c.item,'done',c.q);else if(isPay(c)&&ok(c.date))add(c.item,'claim',c.q)});
-  Object.values(P).forEach(p=>p.out=p.sent-p.recv-p.done-p.claim);return P}
+const isCl=(r,at)=>r.cl&&(!at||at>=r.cl); // ใบที่ "ปิดใบเก่า" แล้ว: ยังเก็บไว้/ใช้ทำรายงาน แต่ไม่นับเป็นยอดค้าง (นับว่าปิดตั้งแต่วันที่ปิดเป็นต้นไป)
+// ยอดยกมา (กรอกที่แท็บ "กรอกยอดปัจจุบัน"): d0 = รอซัก, s0 = ส่งซัก (ค้างที่ร้าน), od = วันที่ตั้งยอด · d0 เป็นใบเก็บผ้าเสมือน id 'ob' (ไม่มีชั้น/ไม่อยู่ในรายงานเก็บผ้า) ส่งซักตัดยอดได้ตามปกติ
+function obLogs(){const I=allItems().filter(it=>+it.d0>0),q={};I.forEach(it=>q[it.id]=+it.d0);if(!I.length)return[];const d=I.map(it=>it.od||'').filter(Boolean).sort()[0]||today();return[{id:'ob',date:d,z:-1,q,n:{},by:'ยอดยกมา',ob:1}]}
+const allLogs=()=>S.logs.concat(obLogs());
+function pool(at){const ok=d=>!at||(d||'')<=at,P={};allItems().forEach(it=>P[it.id]={sent:0,recv:0,done:0,claim:0,out:0,s0:(!at||(it.od||'')<=at)?(+it.s0||0):0});const add=(i,k,q)=>{if(P[i])P[i][k]+=q||0};
+  S.sends.forEach(s=>{if(ok(s.date)&&!isCl(s,at))Object.keys(s.lines).forEach(i=>add(i,'sent',s.lines[i]))});
+  S.rets.forEach(r=>{if(!ok(r.date)||isCl(r,at))return;if(r.v==2){if(!r.void||(at&&r.vdate>at))r.lines.forEach(l=>add(l.i,'recv',l.q))}else Object.keys(r.g||{}).forEach(i=>add(i,'recv',r.g[i]))});
+  S.cases.forEach(c=>{if((c.src||'shop')!='shop'||!(c.sendId||c.pool)||isCl(c,at))return;if(c.st=='closed'&&ok(c.cdate))add(c.item,'done',c.q);else if(isPay(c)&&ok(c.date))add(c.item,'claim',c.q)});
+  Object.values(P).forEach(p=>p.out=p.sent-p.recv-p.done-p.claim+p.s0);return P}
 const nm=i=>(allItems().find(x=>x.id==i)||{n:i}).n;
 const grid=(I,T)=>`<div class="ov"><table><tr><th>รายการ</th>${Z.map(z=>`<th>${z.replace('ชั้น ','')}</th>`).join('')}<th>รวม</th></tr>${
   I.map(it=>`<tr><td class="l">${esc(it.n)}</td>${T[it.id].map(v=>`<td>${v||''}</td>`).join('')}<td><b>${sum(T[it.id])}</b></td></tr>`).join('')}</table></div>`;
@@ -225,12 +229,12 @@ const lineTxt=(it,a)=>`${it.n}: ${a.map((v,z)=>v?Z[z]+'='+v:'').filter(Boolean).
 // ---- ยอดรอส่งซัก = ยอดที่เก็บ − ยอดที่ตัดไปแล้วในใบส่งซัก ----
 // คำนวณจากบันทึกจริงทุกครั้ง ไม่ไปแก้/ติดป้ายที่ใบเก็บผ้า → ยอดไม่ซ้ำ ไม่หาย แม้ซิงก์หลายเครื่อง
 function usedQ(at){const U={},ok=d=>!at||(d||'')<=at;
-  S.sends.forEach(s=>{if(ok(s.date)&&s.alloc)for(const g in s.alloc)for(const i in s.alloc[g])((U[g]=U[g]||{})[i]=(U[g][i]||0)+(+s.alloc[g][i]||0))});
+  S.sends.forEach(s=>{if(ok(s.date)&&s.alloc&&!isCl(s,at))for(const g in s.alloc)for(const i in s.alloc[g])((U[g]=U[g]||{})[i]=(U[g][i]||0)+(+s.alloc[g][i]||0))});
   S.logs.forEach(l=>{const sd=S.sends.find(s=>s.id==l.sendId);if(l.sendId&&(!sd||ok(sd.date))&&!(sd||{}).alloc){const u=U[l.id]=U[l.id]||{};Object.keys(l.q).forEach(i=>u[i]=Math.max(u[i]||0,l.q[i]))}}); // ใบส่งซักแบบเดิม: ตัดทั้งใบ
   return U}
 // ใบเก็บผ้าที่ยังมียอดรอส่ง (เก่า→ใหม่) พร้อมจำนวนคงเหลือรายชนิด
 function pendLogs(f,t,at){const U=usedQ(at);
-  return S.logs.filter(l=>(!f||l.date>=f)&&(!t||l.date<=t)&&(!at||l.date<=at)).slice().sort((a,b)=>a.date+a.id>b.date+b.id?1:-1)
+  return allLogs().filter(l=>(!f||l.date>=f)&&(!t||l.date<=t)&&(!at||l.date<=at)&&!isCl(l,at)).slice().sort((a,b)=>a.date+a.id>b.date+b.id?1:-1)
    .map(l=>{const q={};Object.keys(l.q).forEach(i=>{const v=(+l.q[i]||0)-((U[l.id]||{})[i]||0);if(v>0)q[i]=v});return {l,q}}).filter(x=>Object.keys(x.q).length)}
 const pendT=(f,t)=>{const T={};pendLogs(f,t).forEach(({l,q})=>Object.keys(q).forEach(i=>{(T[i]=T[i]||[0,0,0,0,0,0])[l.z]+=q[i]}));return T}, // แยกชั้น (รูปแบบเดียวกับ tot)
   pendQ=(f,t,at)=>{const Q={};pendLogs(f,t,at).forEach(({q})=>Object.keys(q).forEach(i=>Q[i]=(Q[i]||0)+q[i]));return Q}, // รวมรายชนิด
@@ -467,7 +471,7 @@ async function saveEditSend(id){const s=S.sends.find(x=>x.id==id);if(!s||role!='
   let A={};if(s.alloc)A=JSON.parse(JSON.stringify(s.alloc));else S.logs.filter(l=>l.sendId==s.id).forEach(l=>A[l.id]={...l.q}); // ใบแบบเดิม: แปลงเป็นรายการตัดยอด
   const over=[];
   [...new Set([...Object.keys(old),...Object.keys(N)])].forEach(i=>{const d=(N[i]||0)-(old[i]||0);
-    if(d<0&&back){let r=-d;S.logs.filter(l=>A[l.id]&&A[l.id][i]).sort((a,b)=>a.date+a.id<b.date+b.id?1:-1).forEach(l=>{if(r>0){const k=Math.min(r,A[l.id][i]);A[l.id][i]-=k;if(!A[l.id][i])delete A[l.id][i];r-=k}})}
+    if(d<0&&back){let r=-d;allLogs().filter(l=>A[l.id]&&A[l.id][i]).sort((a,b)=>a.date+a.id<b.date+b.id?1:-1).forEach(l=>{if(r>0){const k=Math.min(r,A[l.id][i]);A[l.id][i]-=k;if(!A[l.id][i])delete A[l.id][i];r-=k}})}
     else if(d>0){let r=d;PL.forEach(({l,q})=>{if(r>0&&q[i]){const k=Math.min(r,q[i]);(A[l.id]=A[l.id]||{})[i]=(A[l.id][i]||0)+k;q[i]-=k;r-=k}});if(r>0)over.push(nm(i)+' เกิน '+r)}});
   if(over.length&&!await ask('ยอดใหม่เกินยอดรอส่งซัก ('+over.join(', ')+') ต้องการบันทึกต่อไหม?'))return;
   Object.keys(A).forEach(g=>{if(!Object.keys(A[g]).length)delete A[g]});
@@ -488,7 +492,7 @@ async function delDay(d){if(role!='admin')return alert('เฉพาะแอด
   if(!await ask('ลบใบเก็บผ้าวันที่ '+d+' ทั้งหมด ('+L.length+' ชั้น · '+sum(L.map(l=>sum(Object.values(l.q))))+' ชิ้น)?\nย้อนกลับไม่ได้'))return;
   L.forEach(l=>delDoc('logs',l));render();toast('✓ ลบใบเก็บผ้าแล้ว',1)}
 // ---- ค้างรับตามใบส่งซักแต่ละใบ = ยอดที่ส่ง − ยอดรับที่อ้างอิงใบนั้น − เคสของใบนั้น ----
-function sendOut(){const O={};S.sends.forEach(s=>O[s.id]={...s.lines});
+function sendOut(){const O={};S.sends.forEach(s=>O[s.id]=isCl(s)?{}:{...s.lines});
   S.rets.forEach(r=>{if(r.void)return;if(r.v==2)r.lines.forEach(l=>{if(l.sd&&O[l.sd])O[l.sd][l.i]=(O[l.sd][l.i]||0)-l.q});else if(r.sendId&&O[r.sendId])Object.keys(r.g||{}).forEach(i=>O[r.sendId][i]=(O[r.sendId][i]||0)-r.g[i])});
   S.cases.forEach(c=>{if((c.src||'shop')!='shop'||!c.sendId||!O[c.sendId])return;if(c.st=='closed'||isPay(c))O[c.sendId][c.item]=(O[c.sendId][c.item]||0)-c.q});
   Object.values(O).forEach(o=>Object.keys(o).forEach(i=>{if(o[i]<=0)delete o[i]}));return O}
@@ -847,28 +851,65 @@ function stockWhere(R){
   ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${C.map((c,k)=>td(c[1](r),k)).join('')}</tr>`).join('')}
   <tr><td class="l"><b>รวม</b></td>${C.map((c,k)=>td(sum(R.map(c[1])),k,1)).join('')}</tr></table></div>
   <p class="hint" style="margin-top:6px">สโตร์ = คลังโรงแรม + คลังแม่บ้าน · รวม = F1-F5 + Pool + ในห้องพัก + รอซัก + ส่งซัก + สโตร์ + พี่ดาว · ยอดเต็ม = ยอดทะเบียนผ้าทั้งหมด (ตั้งที่ "ตั้งค่าจำนวนผ้า") · ปรับยอดแต่ละที่ผ่าน "โอนผ้า" / "ตรวจนับ" / "ซื้อ/ตัดออก"</p>`}
+// ปิดใบเก่า (แอดมิน): ใบเก็บผ้า/ส่งซัก/รับคืน/เคส ที่มีอยู่ตอนนี้ยังอยู่ครบและใช้ทำรายงานได้ แต่ไม่นับเป็นยอด รอซัก/ส่งซัก/ค้างรับ อีก
+async function closeOld(auto){
+  if(role!='admin')return alert('เฉพาะแอดมินเท่านั้น');
+  if(!auto&&!await ask('ปิดใบเก่า: ใบเก็บผ้า ใบส่งซัก ใบรับคืน และเคสที่มีอยู่ตอนนี้ ยังอยู่ครบและใช้ทำรายงานได้ แต่จะไม่นับเป็นยอดรอซัก/ส่งซัก/ค้างรับอีก (ใบที่สร้างหลังจากนี้นับตามปกติ) ดำเนินการต่อ?'))return false;
+  const d=today();let n=0;
+  ['logs','sends','rets','cases'].forEach(c=>S[c].forEach(r=>{if(!r.cl){r.cl=d;Q.push({c,r});n++}}));
+  if(allItems().some(it=>it.d0||it.s0)){const I=JSON.parse(JSON.stringify(allItems()));I.forEach(it=>{it.d0=0;it.s0=0});D.cfg=null;const a=S.cfg,j=a.findIndex(x=>x.id=='cfg'),r={id:'cfg',items:I};j<0?a.push(r):a[j]=r;Q.push({c:'cfg',r})}
+  save();flush();clrFS();render();if(!auto)toast('✓ ปิดใบเก่า '+n+' ใบแล้ว',1);return true}
 // เคลียร์ยอดผ้าทั้งหมดเป็น 0 (แอดมิน) — ยอดคลัง/ชั้น/Pool/พี่ดาว ปรับด้วยรายการ "ปรับยอด" (ประวัติเดิมไม่หาย) · ในห้องพัก/ยอดเต็ม ตั้งเป็น 0
-async function clearStock(){
+async function clearStock(){let zds=0;
   if(role!='admin')return alert('เฉพาะแอดมินเท่านั้น');
   if(!await ask('เคลียร์ยอดผ้าทั้งหมดเป็น 0: สโตร์ พี่ดาว ทุกชั้น Pool ในห้องพัก และยอดเต็ม (ราคา/par/ประวัติรายการเดิมยังอยู่) ย้อนกลับไม่ได้ แนะนำให้สำรองข้อมูลก่อน ดำเนินการต่อ?'))return;
-  if(await ask('ล้างยอด "รอซัก" และ "ส่งซัก" ด้วยไหม? ตกลง = ลบใบเก็บผ้า ใบส่งซัก ใบรับคืน เคส ค่าใช้จ่าย ปิดยอด (เหมือนปุ่ม "ล้างข้อมูลการใช้งาน") · ยกเลิก = เคลียร์เฉพาะที่เหลือ ไม่แตะรอซัก/ส่งซัก')){
+  if(await ask('ปิดใบเก่าด้วยไหม? ตกลง = ใบเก็บผ้า ใบส่งซัก ใบรับคืน เคสเดิมยังอยู่ครบ แต่ไม่นับเป็นยอดรอซัก/ส่งซัก (แนะนำ) · ยกเลิก = ถามตัวเลือกถัดไป'))await closeOld(1);
+  else if(await ask('ลบใบเก่าทิ้งเลยไหม? ตกลง = ลบใบเก็บผ้า ใบส่งซัก ใบรับคืน เคส ค่าใช้จ่าย ปิดยอด (ย้อนกลับไม่ได้) · ยกเลิก = ไม่แตะรอซัก/ส่งซัก')){
     await resetData('data');
     if(S.logs.length||S.sends.length||S.rets.length||S.cases.length)return; // ล้างไม่สำเร็จ/ยกเลิก → หยุด ไม่เคลียร์ต่อ
-  }
+    zds=1}
   const put=(c,r)=>{const a=S[c],i=a.findIndex(x=>x.id==r.id);i<0?a.push(r):a[i]=r;Q.push({c,r})};
   // ในห้องพัก + ยอดเต็ม = 0 · ยกเลิกรายการซื้อ/ตัดออกเดิม (ไม่งั้นยอดเต็มเด้งกลับ)
-  const I=JSON.parse(JSON.stringify(allItems()));I.forEach(it=>{it.room=0;it.tot=0});D.cfg=null;put('cfg',{id:'cfg',items:I});
+  const I=JSON.parse(JSON.stringify(allItems()));I.forEach(it=>{it.room=0;it.tot=0;if(zds){it.d0=0;it.s0=0}});D.cfg=null;put('cfg',{id:'cfg',items:I});
   S.moves.forEach(m=>{if(!m.void&&(m.type=='buy'||m.type=='cut')){m.void=1;put('moves',m)}});
   // ทุกคลัง → 0 ด้วยรายการปรับยอด
   const B=balances();let n=0;
   allItems().forEach(it=>LOC.forEach(([l])=>{const v=B[it.id][l];if(v)put('moves',{id:uid()+(n++).toString(36),date:today(),item:it.id,type:'adj',loc:l,d:-v,auto:1,note:'เคลียร์ยอดผ้าทั้งหมดเป็น 0',by:'ระบบ'})}));
   save();flush();D.st='ov';clrFS();render();
   const left=stockRows().some(r=>r.D||r.S);toast('✓ เคลียร์ยอดผ้าเป็น 0 แล้ว'+(left?' (รอซัก/ส่งซักยังมียอด)':''),1)}
-V.store=()=>{const T=role=='hk'?[['ov','ภาพรวม'],['tr','โอนผ้า'],['mv','ประวัติ']]:[['ov','ภาพรวม'],['tr','โอนผ้า'],['mv','ซื้อ/ตัดออก'],['cnt','ตรวจนับ'],['set','ตั้งค่าจำนวนผ้า']],st=T.some(t=>t[0]==D.st)?D.st:'ov';
+// ---- กรอกยอดปัจจุบันทั้งตารางในหน้าเดียว (F1-F5 / Pool / ในห้องพัก / รอซัก / ส่งซัก / สโตร์ / พี่ดาว / ยอดเต็ม) ----
+const CUR=()=>[...Z.map((z,i)=>['F'+i,i<5?'F'+(i+1):'Pool',COL[i]]),['R','ในห้องพัก'],['D','รอซัก'],['S','ส่งซัก'],['H','สโตร์'],['P','พี่ดาว'],['full','ยอดเต็ม']],
+  curV=(r,k)=>/^F\d$/.test(k)?r.b[k]:k=='R'?r.R:k=='D'?r.D:k=='S'?r.S:k=='H'?r.H+r.M:k=='P'?r.P:r.full;
+VS.cur=()=>{const R=stockRows(),C=CUR();
+  return `<div class="card"><h3>กรอกยอดปัจจุบัน</h3><p class="hint">กรอก <b>จำนวนที่มีอยู่จริงตอนนี้</b> ของแต่ละที่ แล้วกดบันทึกครั้งเดียว · ช่องที่ไม่แก้จะไม่เปลี่ยน · ระบบบันทึกส่วนต่างเป็นรายการ "ปรับยอด" ให้เอง · <b>สโตร์</b> = ตั้งยอดคลังโรงแรม (คลังแม่บ้านจะถูกตั้งเป็น 0) · <b>รอซัก/ส่งซัก</b> = ยอดยกมา รวมกับใบเก็บผ้า/ใบส่งซักจริง (กรอกยอดรวมที่ต้องการ ระบบปรับส่วนต่างให้) · <b>ยอดเต็ม</b> = ยอดทะเบียนผ้าทั้งหมด</p>
+  <div class="ov"><table class="stk"><tr><th>รายการ</th>${C.map(c=>`<th${c[2]?` style="color:${c[2]}"`:''}>${c[1]}</th>`).join('')}<th>รวม<br>(ไม่รวมยอดเต็ม)</th></tr>
+  ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${C.map(([k])=>{const v=curV(r,k);return `<td><input class="cur" id="cu_${r.it.id}_${k}" data-i="${r.it.id}" data-k="${k}" data-o="${v}" type="number" inputmode="numeric" value="${v}" aria-label="${esc(r.it.n)} ${k}" onfocus="this.select()" oninput="curUp('${r.it.id}')" style="width:58px"></td>`}).join('')}<td id="cc${r.it.id}"><b>${sum(C.filter(c=>c[0]!='full').map(c=>curV(r,c[0])))}</b></td></tr>`).join('')}</table></div>
+  <button class="p" onclick="saveCur()">บันทึกยอดปัจจุบัน</button></div>`};
+function curUp(i){let t=0;document.querySelectorAll('input.cur[data-i="'+i+'"]').forEach(e=>{if(e.dataset.k!='full')t+=+(e.value===''?e.dataset.o:e.value)||0});const c=$('cc'+i);if(c)c.innerHTML='<b>'+t+'</b>'}
+function saveCur(){
+  const R={};stockRows().forEach(r=>R[r.it.id]=r);
+  const I=JSON.parse(JSON.stringify(allItems())),d=today(),w=[];let c=0,u=0,cf=0,na=0;
+  const put=(k,r)=>{const a=S[k],j=a.findIndex(x=>x.id==r.id);j<0?a.push(r):a[j]=r;Q.push({c:k,r})},
+    adj=(i,l,v)=>{if(v){na++;put('moves',{id:uid()+(u++).toString(36),date:d,item:i,type:'adj',loc:l,d:v,auto:1,note:'กรอกยอดปัจจุบัน',by:D.by||'ระบบ'})}};
+  document.querySelectorAll('input.cur').forEach(e=>{
+    if(e.value==='')return;const i=e.dataset.i,k=e.dataset.k,t=Math.round(+e.value);
+    if(!isFinite(t)||t===+e.dataset.o)return;
+    const r=R[i],it=I.find(x=>x.id==i);if(!r||!it)return;c++;
+    if(/^F\d$/.test(k)||k=='P')adj(i,k,t-r.b[k]);
+    else if(k=='H'){adj(i,'H',t-r.b.H);adj(i,'M',-r.b.M)}
+    else if(k=='R'){it.room=Math.max(0,t);cf=1}
+    else if(k=='full'){const tc=S.moves.filter(m=>!m.void&&m.item==i&&(m.type=='buy'||m.type=='cut')).reduce((a,m)=>a+(m.d||0),0);it.tot=t-tc;cf=1}
+    else if(k=='D'){const v=(+it.d0||0)+(t-r.D);if(v<0){it.d0=0;w.push(nm(i)+' (รอซัก ลดต่ำกว่านี้ไม่ได้ เพราะมีใบเก็บผ้าจริงอยู่)')}else it.d0=v;it.od=it.od||d;cf=1}
+    else if(k=='S'){it.s0=(+it.s0||0)+(t-r.S);it.od=it.od||d;cf=1}});
+  if(!c)return alert('ยังไม่ได้แก้ตัวเลข');
+  if(cf){D.cfg=null;put('cfg',{id:'cfg',items:I})}
+  save();flush();clrFS();render();
+  toast('✓ บันทึกยอดปัจจุบัน '+c+' ช่อง',1);if(w.length)setTimeout(()=>alert('ปรับไม่ได้ทั้งหมด: '+w.join(', ')+'\nถ้าต้องการให้เป็น 0 ใช้ปุ่ม "ปิดใบเก่า" ที่หน้าภาพรวม'),300)}
+V.store=()=>{const T=role=='hk'?[['ov','ภาพรวม'],['tr','โอนผ้า'],['mv','ประวัติ']]:[['ov','ภาพรวม'],['cur','กรอกยอดปัจจุบัน'],['tr','โอนผ้า'],['mv','ซื้อ/ตัดออก'],['cnt','ตรวจนับ'],['set','ตั้งค่าจำนวนผ้า']],st=T.some(t=>t[0]==D.st)?D.st:'ov';
   return `<div class="card" style="padding:8px;display:flex;gap:6px;flex-wrap:wrap">${T.map(([k,n])=>`<button class="s" style="${k==st?'background:#14323f;color:#fff':''}" onclick="D.st='${k}';clrFS();render()">${n}</button>`).join('')}</div>`+VS[st](role=='hk')};
 VS.ov=()=>{const R=stockRows(),T=k=>sum(R.map(r=>r[k])),bad=R.some(r=>LOC.some(l=>r.b[l[0]]<0));
   return `<div class="card"><h3>คลังผ้า</h3><div class="k k4"><div>คลังโรงแรม<b>${T('H')}</b></div><div>คลังแม่บ้าน<b>${T('M')}</b></div><div>คลังบ้านพี่ดาว<b>${T('P')}</b></div><div>คลังชั้นรวม<b>${T('F')}</b></div></div>
-  ${bad?'<div class="rem bad">⚠ มียอดติดลบ (ตัวเลขสีแดง) — ตรวจนับคลังนั้นที่แท็บ "ตรวจนับ" เพื่อปรับยอดให้ตรงของจริง</div>':''}<div style="margin-top:10px">${stockWhere(R)}</div>${role=='admin'?`<button class="p" style="background:#b42318;margin-top:10px" onclick="clearStock()">เคลียร์ยอดผ้าทั้งหมดเป็น 0</button>`:''}</div>
+  ${bad?'<div class="rem bad">⚠ มียอดติดลบ (ตัวเลขสีแดง) — ตรวจนับคลังนั้นที่แท็บ "ตรวจนับ" เพื่อปรับยอดให้ตรงของจริง</div>':''}<div style="margin-top:10px">${stockWhere(R)}</div>${role=='admin'?`<button class="p" style="background:#b42318;margin-top:10px" onclick="clearStock()">เคลียร์ยอดผ้าทั้งหมดเป็น 0</button><button class="p" style="background:#334155;margin-top:8px" onclick="closeOld()">ปิดใบเก่า (รอซัก/ส่งซัก → 0 ใบยังอยู่)</button>`:''}</div>
   <div class="card"><h3>คลังแต่ละชั้น</h3><p class="hint">ตัวเลข = ที่มีอยู่ / par · <span style="color:#b45309">สีส้ม = ต่ำกว่า par ต้องเติม</span></p><div class="ov"><table class="stk"><tr><th>รายการ</th>${Z.map((z,i)=>`<th style="color:${COL[i]}">${z}</th>`).join('')}</tr>
   ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${Z.map((_,z)=>{const v=r.b['F'+z],p=r.it.par[z]||0;return `<td style="white-space:nowrap;${v<0?'color:#b42318;font-weight:700':v<p?'color:#b45309;font-weight:700':''}">${v}${p?' / '+p:''}</td>`}).join('')}</tr>`).join('')}</table></div></div>`};
 // โอนผ้าระหว่างคลัง (หลายรายการในครั้งเดียว)
