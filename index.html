@@ -203,9 +203,9 @@ function signOf(id,who){const sig=sg(id);if(!sig){alert('กรุณาเซ�
 // ---- คำนวณ ----
 const tot=L=>{const T={};L.forEach(l=>Object.keys(l.q).forEach(i=>{(T[i]=T[i]||[0,0,0,0,0,0])[l.z]+=l.q[i]}));return T};
 // คลัง 3 ส่วน
-const LOC=[['H','คลังโรงแรม'],['M','คลังแม่บ้าน'],['P','คลังบ้านพี่ดาว'],...Z.map((z,i)=>['F'+i,'คลัง'+z])],
-  ini=(it,l)=>l=='H'?(+it.stock||0):l=='M'?(+it.stockM||0):(+((it.i0||{})[l])||0), // ยอดตั้งต้นของรายการผ้า ณ คลัง l (H/M เก็บใน stock/stockM เดิม · คลังอื่นเก็บใน i0)
-  locN=k=>(LOC.find(l=>l[0]==k)||[k,k])[1];
+const LOC=[['M','คลังแม่บ้าน'],['P','คลังบ้านพี่ดาว'],...Z.map((z,i)=>['F'+i,'คลัง'+z])],
+  ini=(it,l)=>l=='H'?0:l=='M'?(+it.stockM||0)+(+it.stock||0):(+((it.i0||{})[l])||0), // ยอดตั้งต้นของรายการผ้า ณ คลัง l (H/M เก็บใน stock/stockM เดิม · คลังอื่นเก็บใน i0)
+  locN=k=>(LOC.find(l=>l[0]==(k=='H'?'M':k))||[k,k])[1];
 const SV={w:'ซักน้ำ',d:'ซักแห้ง'},svK=s=>s=='d'?'d':'w',price=(i,s)=>+((allItems().find(x=>x.id==i)||{})[s=='d'?'pd':'p'])||0,r2=v=>Math.round((v+Number.EPSILON)*100)/100,
   baht=v=>(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 // ยอดค้างรับรวมรายชนิด (ไม่ผูกกับใบส่งซัก): ส่ง − รับ − เคสร้านที่ปิดแล้ว − เคสรอชดใช้
@@ -576,7 +576,7 @@ V.ret=()=>{const d=RD(),I=allItems(),P=pool(),TO=sum(I.map(it=>P[it.id].out)),O=
   <div class="rsum">ผ้าค้างที่ร้านตอนนี้ <b>${TO}</b> ชิ้น (รวมทุกใบส่งซัก)</div>
   <div class="stp"><span class="sn">1</span><b>ข้อมูลบิล</b></div>
   <div class="g2f">${inp('date','วันที่รับผ้า','type="date"')}${inp('co','ร้านซัก','')}${inp('bill','เลขที่บิลของร้าน','')}
-  <label class="fl"><small>เก็บผ้าที่รับเข้า</small><select onchange="rcSet('dest',this.value)">${LOC.slice(0,2).map(([k,n])=>`<option value="${k}" ${k==d.dest?'selected':''}>${n}</option>`).join('')}</select></label></div>
+  <label class="fl"><small>เก็บผ้าที่รับเข้า</small><select onchange="rcSet('dest',this.value)">${LOC.slice(0,1).map(([k,n])=>`<option value="${k}" selected>${n}</option>`).join('')}</select></label></div>
   <label class="fl" style="margin-top:8px"><small>อ้างอิงใบส่งซัก (เลือกแล้วระบบดึงรายการที่ค้างรับของใบนั้นมาให้)</small><select onchange="rcRef(this.value)"><option value="">— ไม่อ้างอิง (ร้านส่งคืนแบบคละใบ) —</option>${SO.map(s=>`<option value="${s.id}" ${s.id==d.ref?'selected':''}>${esc(s.no)} · ${s.date} · ส่ง ${sum(Object.values(s.lines))} · ค้าง ${sum(Object.values(O[s.id]||{}))}</option>`).join('')}</select></label>
   ${sr?`<div class="hint">ใบ ${esc(sr.no)}: ส่ง ${sum(Object.values(sr.lines))} ชิ้น · ค้างรับ ${sum(Object.values(O[sr.id]||{}))} ชิ้น — ถ้าร้านส่งคืนไม่ครบ ให้ลดจำนวนในรายการด้านล่าง`:''}</div>
   <div class="stp"><span class="sn">2</span><b>รายการผ้าที่ได้รับ</b></div>
@@ -692,7 +692,7 @@ async function closeCase(id,kind){const c=S.cases.find(x=>x.id==id);if(!c||c.st!
   if(c.st!='open')return;c.st='closed';c.kind=kind;c.cdate=today();c.amt=amt;up('cases',c);
   const mv=(type,loc,d)=>up('moves',{id:uid(),date:today(),item:c.item,type,loc,d,auto:1,ref:c.id,note:'เคส'+cK(c)+' ('+kind+')',by:'ระบบ'});
   if(c.src=='hk'){if(kind=='ตัดสต็อก'||kind=='ชดใช้')mv('cut','F'+c.z,-c.q)}
-  else if(kind=='ทดแทนด้วยผ้า')mv('repl','H',c.q);else if(kind=='ได้คืนแล้ว')mv('back','M',c.q);
+  else if(kind=='ทดแทนด้วยผ้า')mv('repl','M',c.q);else if(kind=='ได้คืนแล้ว')mv('back','M',c.q);
   render()}
 const openCases=()=>S.cases.filter(c=>c.st=='open'&&c.q>0&&(c.src=='hk'||isPay(c))).sort((a,b)=>(isPay(b)?1:0)-(isPay(a)?1:0));
 const monthRets=m=>S.rets.filter(r=>(r.date||'').slice(0,7)==m).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.no||'').localeCompare(b.no||''));
@@ -785,7 +785,7 @@ function execHtml(ms,M,X,det){const L=ms.length,lb=periodLabel(ms),pl=periodLabe
   <div class="exs">5 อันดับผ้าที่มีค่าซักสูงสุด</div>${bars(X.top.map(([i,v])=>[esc(nm(i))+` (${v.q} ชิ้น)`,v.a,baht(v.a)+' ฿']))}
   <div class="exs">ผ้าที่เก็บจากแต่ละชั้น (ชิ้น)</div>${bars(Z.map((z,i)=>[z,X.fl[i],X.fl[i].toLocaleString('en-US'),COL[i]]))}
   <div class="exs">ผ้าคราบ / ขาด / สูญหาย ที่แจ้งในช่วงนี้</div>${bars(Object.entries(X.cb).map(([k,v])=>[k,v,v+' ชิ้น','#b42318']))}
-  <div class="exs">สถานะปัจจุบัน ณ ${dt}</div><div class="exk" style="grid-template-columns:repeat(5,1fr)">${kp('คลังโรงแรม (ชิ้น)',T('H'))}${kp('คลังแม่บ้าน (ชิ้น)',T('M'))}${kp('คลังบ้านพี่ดาว (ชิ้น)',T('P'))}${kp('คลังชั้นรวม (ชิ้น)',T('F'))}${kp('ค้างที่ร้านซัก (ชิ้น)',out,'',out?'#b45309':'')}</div>
+  <div class="exs">สถานะปัจจุบัน ณ ${dt}</div><div class="exk" style="grid-template-columns:repeat(4,1fr)">${kp('คลังแม่บ้าน (ชิ้น)',T('M'))}${kp('คลังบ้านพี่ดาว (ชิ้น)',T('P'))}${kp('คลังชั้นรวม (ชิ้น)',T('F'))}${kp('ค้างที่ร้านซัก (ชิ้น)',out,'',out?'#b45309':'')}</div>
   ${stockMonthly(ms)}
   ${det||''}
   <p class="hint" style="margin-top:12px">ค่าซัก = ยอดตามบิลร้านซักของใบรับผ้าที่ไม่ยกเลิก · ผ้าที่ซัก = ชิ้นที่รับคืน${M.old.length?` · มีใบรับแบบเดิม ${M.old.length} ครั้ง ซึ่งไม่มียอดบิล จึงไม่รวมในค่าซัก`:''} · สถานะคลัง/ผ้าค้าง = ยอด ณ ปัจจุบัน</p></div></div></div>`}
@@ -800,8 +800,8 @@ function repCtl(){const m=D.m||today().slice(0,7),[n,u]=periodN(),
 // ---- ผ้าในคลังรายเดือน: บันทึกยอดสิ้นเดือน (snaps) ----
 const monthEnd=m=>m+'-'+String(new Date(+m.slice(0,4),+m.slice(5),0).getDate()).padStart(2,'0');
 function monthRows(m){if(m>=today().slice(0,7))return{rows:stockRows(),src:'live'};const sn=(S.snaps||[]).find(x=>x.month==m);
-  if(sn)return{rows:sn.rows.map(x=>{const rm=+((allItems().find(y=>y.id==x.i)||{}).room)||0,C=x.C!=null?x.C:x.all+rm,fu=x.full!=null?x.full:C;return{P:0,...x,R:rm,C,full:fu,X:fu-C,it:{id:x.i,n:x.n}}}),src:'snap'};return{rows:stockRows(monthEnd(m)),src:'calc'}}
-const snapRec=m=>({id:'sn'+m,month:m,saved:today(),rows:stockRows(monthEnd(m)).map(r=>({i:r.it.id,n:r.it.n,H:r.H,M:r.M,P:r.P,F:r.F,D:r.D,S:r.S,all:r.all,R:r.R,C:r.C,full:r.full}))});
+  if(sn)return{rows:sn.rows.map(x0=>{const x={...x0,M:(x0.M||0)+(x0.H||0),H:0};const rm=+((allItems().find(y=>y.id==x.i)||{}).room)||0,C=x.C!=null?x.C:x.all+rm,fu=x.full!=null?x.full:C;return{P:0,...x,R:rm,C,full:fu,X:fu-C,it:{id:x.i,n:x.n}}}),src:'snap'};return{rows:stockRows(monthEnd(m)),src:'calc'}}
+const snapRec=m=>({id:'sn'+m,month:m,saved:today(),rows:stockRows(monthEnd(m)).map(r=>({i:r.it.id,n:r.it.n,M:r.M,P:r.P,F:r.F,D:r.D,S:r.S,all:r.all,R:r.R,C:r.C,full:r.full}))});
 // ขึ้นเดือนใหม่ → บันทึกยอดสิ้นเดือนของเดือนที่ผ่านมาให้อัตโนมัติ (คำนวณจากรายการที่มีวันที่ จึงไม่ต้องเปิดแอปตอนสิ้นเดือน)
 function autoSnap(){if(role!='admin')return;const cur=today().slice(0,7),ds=[].concat(S.moves,S.rets,S.logs,S.sends,S.cases).map(x=>((x&&x.date)||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)).sort();
   if(!ds.length)return;S.snaps=S.snaps||[];const have=new Set(S.snaps.map(x=>x.month)),lim=addM(cur,-36);
@@ -810,7 +810,7 @@ async function resnap(m){if(!await ask('คำนวณยอดสิ้นเ�
 function stockMonthly(ms){const cur=today().slice(0,7),mm=ms.filter(m=>m<=cur),d=today().split('-'),dt=d[2]+'/'+d[1]+'/'+(+d[0]+543);
   if(!mm.length)return '<div class="exs">ผ้าในคลัง</div><p class="em">ช่วงที่เลือกยังไม่ถึง</p>';
   const R={};mm.forEach(m=>R[m]=monthRows(m));
-  const K=['H','M','P','F','D','S','all','R','C','full','X'],KN={H:'คลังโรงแรม',M:'คลังแม่บ้าน',P:'คลังบ้านพี่ดาว',F:'คลังชั้นรวม',D:'รอส่งซัก',S:'ที่ร้านซัก',all:'รวมนอกห้องพัก',R:'ในห้องพัก (คงที่)',C:'นับได้รวม',full:'ยอดเต็ม (ทะเบียน)',X:'ขาด(+)/เกิน(−)'},mk=K.includes(D.sk)?D.sk:'full',sel=mm.includes(D.sm)?D.sm:mm[mm.length-1],
+  const K=['M','P','F','D','S','all','R','C','full','X'],KN={M:'คลังแม่บ้าน',P:'คลังบ้านพี่ดาว',F:'คลังชั้นรวม',D:'รอส่งซัก',S:'ที่ร้านซัก',all:'รวมนอกห้องพัก',R:'ในห้องพัก (คงที่)',C:'นับได้รวม',full:'ยอดเต็ม (ทะเบียน)',X:'ขาด(+)/เกิน(−)'},mk=K.includes(D.sk)?D.sk:'full',sel=mm.includes(D.sm)?D.sm:mm[mm.length-1],
     lab=m=>TS[+m.slice(5)-1]+' '+String(+m.slice(0,4)+543).slice(2)+(m==cur?'*':''),ST_={live:'ถึงวันนี้ (ยังไม่ปิดเดือน)',snap:'บันทึกสิ้นเดือนแล้ว ✓',calc:'คำนวณจากรายการ'},
     T=(m,k)=>sum(R[m].rows.map(r=>r[k])),mx=mm.slice(-12),nmap={},cv=(m,i,k)=>{const r=R[m].rows.find(x=>x.it.id==i);return r?r[k]:0};
   mx.forEach(m=>R[m].rows.forEach(r=>{nmap[r.it.id]=r.it.n}));
@@ -830,7 +830,7 @@ AD.price=()=>{const P=D.pr||{};return `<div class="card"><h3>ราคาต่�
 function savePrice(){const P=D.pr;if(!P)return alert('ยังไม่มีการแก้ไขราคา');if(Object.values(P).some(v=>+v<0))return alert('ราคาต้องไม่ติดลบ');
   const I=JSON.parse(JSON.stringify(allItems()));I.forEach(it=>PF.forEach(([f])=>{const k=it.id+'.'+f;if(k in P)it[f]=r2(+P[k]||0)}));D.pr=null;up('cfg',{id:'cfg',items:I});render();toast('✓ บันทึกราคาแล้ว',1)}
 AD.case=()=>{const O=openCases();return `<div class="card"><h3>เคสที่ยังไม่ปิด (${O.length})</h3>${O.map(c=>`<div style="padding:8px 0;border-bottom:1px solid #eee">${cSrc(c)} · ${esc(nm(c.item))} · <span class="tag">${cK(c)} ${c.q}</span>${cSub(c)}${c.note?' · '+esc(c.note):''} <small>${c.date}${c.by?' · '+esc(c.by):''}</small><br>
-  ${isPay(c)?`<button class="p" style="margin:6px 0 4px" onclick="closeCase('${c.id}','ชดใช้')">บันทึกการชดใช้ (ระบุจำนวนเงิน)</button><button class="s" onclick="closeCase('${c.id}','ทดแทนด้วยผ้า')">ปิด: ร้านทดแทนด้วยผ้า (เข้าคลังโรงแรม)</button> <button class="s" onclick="closeCase('${c.id}','ได้คืนแล้ว')">ปิด: ได้คืนแล้ว (เข้าคลังแม่บ้าน)</button>`
+  ${isPay(c)?`<button class="p" style="margin:6px 0 4px" onclick="closeCase('${c.id}','ชดใช้')">บันทึกการชดใช้ (ระบุจำนวนเงิน)</button><button class="s" onclick="closeCase('${c.id}','ทดแทนด้วยผ้า')">ปิด: ร้านทดแทนด้วยผ้า (เข้าคลังแม่บ้าน)</button> <button class="s" onclick="closeCase('${c.id}','ได้คืนแล้ว')">ปิด: ได้คืนแล้ว (เข้าคลังแม่บ้าน)</button>`
   :`<button class="p" style="margin:6px 0 4px;background:#b45309" onclick="closeCase('${c.id}','ตัดสต็อก')">ตัดออกจากคลังชั้น</button><button class="s" onclick="closeCase('${c.id}','ได้คืนแล้ว')">ปิด: ซักออก/พบแล้ว</button> <button class="s" onclick="closeCase('${c.id}','ชดใช้')">ปิด: ชดใช้</button>`}</div>`).join('')||'<span class="em">ไม่มีเคสค้าง</span>'}</div>
   <div class="card"><h3>เคสที่ปิดแล้วล่าสุด</h3>${S.cases.filter(c=>c.st=='closed'&&c.q>0&&c.cdate&&c.kind!='auto').sort((a,b)=>b.cdate.localeCompare(a.cdate)).slice(0,20).map(c=>`<div style="padding:5px 0;border-bottom:1px solid #eee">${c.cdate} · ${cSrc(c)} · ${esc(nm(c.item))} ${c.q} ชิ้น · <span class="tag ok">${c.kind}${c.amt?' '+baht(c.amt)+' บาท':''}</span></div>`).join('')||'<span class="em">ยังไม่มี</span>'}</div>`};
 AD.reset=()=>`<div class="card"><h3>ล้างข้อมูล / เริ่มต้นใหม่</h3>
@@ -886,31 +886,31 @@ V.dmg=()=>{const I=items(),L=S.cases.filter(c=>c.src=='hk').slice(-15).reverse()
 function addDmg(){const q=+$('dm_q').value||0;if(q<=0)return alert('กรอกจำนวน');
   up('cases',{id:uid(),src:'hk',z:+$('dm_z').value,item:$('dm_i').value,...(v=>v=='หาย'?{t:'หาย'}:{t:'ตำหนิ',sub:v})($('dm_t').value),q,st:'open',date:$('dm_d').value||today(),note:$('dm_n').value.trim(),by:D.by||''});render();alert('บันทึกการแจ้งแล้ว')}
 
-// ---- 3. คลังผ้า: คลังโรงแรม / คลังแม่บ้าน / คลังแต่ละชั้น ----
+// ---- 3. คลังผ้า: คลังแม่บ้าน / บ้านพี่ดาว / คลังแต่ละชั้น (คลังโรงแรมเดิมรวมเข้าคลังแม่บ้าน) ----
 // เส้นทางผ้า: คลังโรงแรม → คลังแม่บ้าน → คลังชั้น → (เก็บผ้า) รอส่งซัก → (ส่งซัก) ที่ร้าน → (รับคืน) คลังแม่บ้าน/โรงแรม
 const MT={buy:'ซื้อเพิ่ม',cut:'ตัดออก (ชำรุด/หาย)',tr:'โอนระหว่างคลัง',adj:'ปรับยอดตรวจนับ',repl:'ร้านซักทดแทนด้วยผ้า',back:'ได้ผ้าคืนจากเคส',use:'เบิกไปใช้ (แบบเดิม)'},VS={};
 function balances(at){const ok=d=>!at||(d||'')<=at,B={};allItems().forEach(it=>{B[it.id]=Object.fromEntries(LOC.map(l=>[l[0],ini(it,l[0])]))});
-  const add=(i,l,q)=>{if(B[i]&&l in B[i])B[i][l]+=q};
-  S.moves.forEach(m=>{if(m.void||!ok(m.date))return;if(m.type=='tr'){add(m.item,m.from,-m.q);add(m.item,m.to,m.q)}else add(m.item,m.loc||'H',m.d||0)});
+  const add=(i,l,q)=>{if(l=='H')l='M';if(B[i]&&l in B[i])B[i][l]+=q}; // คลังโรงแรม (เดิม) นับรวมเป็นคลังแม่บ้าน
+  S.moves.forEach(m=>{if(m.void||!ok(m.date))return;if(m.type=='tr'){add(m.item,m.from,-m.q);add(m.item,m.to,m.q)}else add(m.item,m.loc||'M',m.d||0)});
   S.rets.forEach(r=>{if(r.v==2&&(!r.void||(at&&r.vdate>at))&&ok(r.date))r.lines.forEach(l=>add(l.i,r.dest||'M',l.q))});
   S.logs.forEach(l=>{if(l.wh&&ok(l.date))Object.keys(l.q).forEach(i=>add(i,'F'+l.z,-l.q[i]))}); // นับเฉพาะการเก็บผ้าที่บันทึกด้วยระบบคลังใหม่
   return B}
-function stockRows(at){const ok=d=>!at||(d||'')<=at,B=balances(at),P=pool(at),PQ=pendQ(null,null,at),TC={};S.moves.forEach(m=>{if(!m.void&&ok(m.date)&&(m.type=='buy'||m.type=='cut'))TC[m.item]=(TC[m.item]||0)+(m.d||0)});return allItems().map(it=>{const b=B[it.id],F=sum(Z.map((_,z)=>b['F'+z])),Dq=PQ[it.id]||0,Sq=P[it.id].out,A=b.H+b.M+b.P+F+Dq+Sq,Rm=+it.room||0,C=A+Rm,fu=(it.tot==null||it.tot==='')?C:(+it.tot||0)+(TC[it.id]||0);
-  return {it,b,H:b.H,M:b.M,P:b.P,F,D:Dq,S:Sq,all:A,R:Rm,C,full:fu,X:fu-C}}).filter(r=>!r.it.del||r.D||r.S||Object.values(r.b).some(v=>v))}
+function stockRows(at){const ok=d=>!at||(d||'')<=at,B=balances(at),P=pool(at),PQ=pendQ(null,null,at),TC={};S.moves.forEach(m=>{if(!m.void&&ok(m.date)&&(m.type=='buy'||m.type=='cut'))TC[m.item]=(TC[m.item]||0)+(m.d||0)});return allItems().map(it=>{const b=B[it.id],F=sum(Z.map((_,z)=>b['F'+z])),Dq=PQ[it.id]||0,Sq=P[it.id].out,A=b.M+b.P+F+Dq+Sq,Rm=+it.room||0,C=A+Rm,fu=(it.tot==null||it.tot==='')?C:(+it.tot||0)+(TC[it.id]||0);
+  return {it,b,M:b.M,P:b.P,F,D:Dq,S:Sq,all:A,R:Rm,C,full:fu,X:fu-C}}).filter(r=>!r.it.del||r.D||r.S||Object.values(r.b).some(v=>v))}
 const neg=v=>v<0?' style="color:#b42318;font-weight:700"':'';
-function stockTable(R){const K=['H','M','P','F','D','S','all','R','C','full','X'],xf=v=>v>0?'ขาด '+v:v<0?'เกิน '+(-v):'';return `<div class="ov"><table class="stk"><tr><th>รายการ</th><th>คลัง<br>โรงแรม</th><th>คลัง<br>แม่บ้าน</th><th>คลัง<br>บ้านพี่ดาว</th><th>คลังชั้น<br>รวม</th><th>รอ<br>ส่งซัก</th><th>ที่<br>ร้าน</th><th>รวม<br>นอกห้องพัก</th><th>ในห้อง<br>พัก</th><th>นับได้<br>รวม</th><th>ยอดเต็ม<br>(ทะเบียน)</th><th>ขาด<br>/เกิน</th></tr>
+function stockTable(R){const K=['M','P','F','D','S','all','R','C','full','X'],xf=v=>v>0?'ขาด '+v:v<0?'เกิน '+(-v):'';return `<div class="ov"><table class="stk"><tr><th>รายการ</th><th>คลัง<br>แม่บ้าน</th><th>คลัง<br>บ้านพี่ดาว</th><th>คลังชั้น<br>รวม</th><th>รอ<br>ส่งซัก</th><th>ที่<br>ร้าน</th><th>รวม<br>นอกห้องพัก</th><th>ในห้อง<br>พัก</th><th>นับได้<br>รวม</th><th>ยอดเต็ม<br>(ทะเบียน)</th><th>ขาด<br>/เกิน</th></tr>
   ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${K.map(k=>`<td${k=='X'?(r[k]?' style="color:#b42318;font-weight:700"':''):neg(r[k])}>${k=='full'?'<b>'+r[k]+'</b>':k=='X'?xf(r[k]):r[k]}</td>`).join('')}</tr>`).join('')}
   <tr><td class="l"><b>รวม</b></td>${K.map(k=>`<td><b>${k=='X'?xf(sum(R.map(r=>r[k]))):sum(R.map(r=>r[k]))}</b></td>`).join('')}</tr></table></div>`}
 // ตารางที่อยู่ผ้า (หน้าภาพรวมคลัง): F1-F5 / Pool / ในห้องพัก / รอซัก / ส่งซัก / สโตร์ / พี่ดาว / รวม / ยอดเต็ม
 function stockWhere(R){
   const C=[...Z.map((z,i)=>[i<5?'F'+(i+1):'Pool',r=>r.b['F'+i],COL[i]]),
-    ['ในห้องพัก',r=>r.R],['รอซัก',r=>r.D],['ส่งซัก',r=>r.S],['สโตร์',r=>r.H+r.M],['พี่ดาว',r=>r.P],['รวม',r=>r.C],['ยอดเต็ม',r=>r.full]],
+    ['ในห้องพัก',r=>r.R],['รอซัก',r=>r.D],['ส่งซัก',r=>r.S],['คลังแม่บ้าน',r=>r.M],['พี่ดาว',r=>r.P],['รวม',r=>r.C],['ยอดเต็ม',r=>r.full]],
     E=C.length-2,
     td=(v,k,b)=>{const s=[];if(v<0)s.push('color:#b42318;font-weight:700');else if(k>=E||b)s.push('font-weight:700');if(k>=E)s.push('background:#f1f5f9');if(!v)s.push('color:#b6bdc4');return `<td${s.length?` style="${s.join(';')}"`:''}>${v}</td>`};
   return `<div class="ov"><table class="stk"><tr><th>รายการ</th>${C.map(c=>`<th${c[2]?` style="color:${c[2]}"`:''}>${c[0]}</th>`).join('')}</tr>
   ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${C.map((c,k)=>td(c[1](r),k)).join('')}</tr>`).join('')}
   <tr><td class="l"><b>รวม</b></td>${C.map((c,k)=>td(sum(R.map(c[1])),k,1)).join('')}</tr></table></div>
-  <p class="hint" style="margin-top:6px">สโตร์ = คลังโรงแรม + คลังแม่บ้าน · รวม = F1-F5 + Pool + ในห้องพัก + รอซัก + ส่งซัก + สโตร์ + พี่ดาว · ยอดเต็ม = ยอดทะเบียนผ้าทั้งหมด (ตั้งที่ "ตั้งค่าจำนวนผ้า") · ปรับยอดแต่ละที่ผ่าน "โอนผ้า" / "ตรวจนับ" / "ซื้อ/ตัดออก"</p>`}
+  <p class="hint" style="margin-top:6px">รวม = F1-F5 + Pool + ในห้องพัก + รอซัก + ส่งซัก + คลังแม่บ้าน + พี่ดาว · ยอดเต็ม = ยอดทะเบียนผ้าทั้งหมด (ตั้งที่ "ตั้งค่าจำนวนผ้า") · ปรับยอดแต่ละที่ผ่าน "โอนผ้า" / "ตรวจนับ" / "ซื้อ/ตัดออก"</p>`}
 // ปิดใบเก่า (แอดมิน): ใบเก็บผ้า/ส่งซัก/รับคืน/เคส ที่มีอยู่ตอนนี้ยังอยู่ครบและใช้ทำรายงานได้ แต่ไม่นับเป็นยอด รอซัก/ส่งซัก/ค้างรับ อีก
 async function closeOld(auto){
   if(role!='admin')return alert('เฉพาะแอดมินเท่านั้น');
@@ -922,7 +922,7 @@ async function closeOld(auto){
 // เคลียร์ยอดผ้าทั้งหมดเป็น 0 (แอดมิน) — ยอดคลัง/ชั้น/Pool/พี่ดาว ปรับด้วยรายการ "ปรับยอด" (ประวัติเดิมไม่หาย) · ในห้องพัก/ยอดเต็ม ตั้งเป็น 0
 async function clearStock(){let zds=0;
   if(role!='admin')return alert('เฉพาะแอดมินเท่านั้น');
-  if(!await ask('เคลียร์ยอดผ้าทั้งหมดเป็น 0: สโตร์ พี่ดาว ทุกชั้น Pool ในห้องพัก และยอดเต็ม (ราคา/par/ประวัติรายการเดิมยังอยู่) ย้อนกลับไม่ได้ แนะนำให้สำรองข้อมูลก่อน ดำเนินการต่อ?'))return;
+  if(!await ask('เคลียร์ยอดผ้าทั้งหมดเป็น 0: คลังแม่บ้าน พี่ดาว ทุกชั้น Pool ในห้องพัก และยอดเต็ม (ราคา/par/ประวัติรายการเดิมยังอยู่) ย้อนกลับไม่ได้ แนะนำให้สำรองข้อมูลก่อน ดำเนินการต่อ?'))return;
   if(await ask('ปิดใบเก่าด้วยไหม? ตกลง = ใบเก็บผ้า ใบส่งซัก ใบรับคืน เคสเดิมยังอยู่ครบ แต่ไม่นับเป็นยอดรอซัก/ส่งซัก (แนะนำ) · ยกเลิก = ถามตัวเลือกถัดไป'))await closeOld(1);
   else if(await ask('ลบใบเก่าทิ้งเลยไหม? ตกลง = ลบใบเก็บผ้า ใบส่งซัก ใบรับคืน เคส ค่าใช้จ่าย ปิดยอด (ย้อนกลับไม่ได้) · ยกเลิก = ไม่แตะรอซัก/ส่งซัก')){
     await resetData('data');
@@ -938,10 +938,10 @@ async function clearStock(){let zds=0;
   save();flush();D.st='ov';clrFS();render();
   const left=stockRows().some(r=>r.D||r.S);toast('✓ เคลียร์ยอดผ้าเป็น 0 แล้ว'+(left?' (รอซัก/ส่งซักยังมียอด)':''),1)}
 // ---- กรอกยอดปัจจุบันทั้งตารางในหน้าเดียว (F1-F5 / Pool / ในห้องพัก / รอซัก / ส่งซัก / สโตร์ / พี่ดาว / ยอดเต็ม) ----
-const CUR=()=>[...Z.map((z,i)=>['F'+i,i<5?'F'+(i+1):'Pool',COL[i]]),['R','ในห้องพัก'],['D','รอซัก'],['S','ส่งซัก'],['H','สโตร์'],['P','พี่ดาว'],['full','ยอดเต็ม']],
-  curV=(r,k)=>/^F\d$/.test(k)?r.b[k]:k=='R'?r.R:k=='D'?r.D:k=='S'?r.S:k=='H'?r.H+r.M:k=='P'?r.P:r.full;
+const CUR=()=>[...Z.map((z,i)=>['F'+i,i<5?'F'+(i+1):'Pool',COL[i]]),['R','ในห้องพัก'],['D','รอซัก'],['S','ส่งซัก'],['M','คลังแม่บ้าน'],['P','พี่ดาว'],['full','ยอดเต็ม']],
+  curV=(r,k)=>/^F\d$/.test(k)?r.b[k]:k=='R'?r.R:k=='D'?r.D:k=='S'?r.S:k=='M'?r.M:k=='P'?r.P:r.full;
 VS.cur=()=>{const R=stockRows(),C=CUR();
-  return `<div class="card"><h3>กรอกยอดปัจจุบัน</h3><p class="hint">กรอก <b>จำนวนที่มีอยู่จริงตอนนี้</b> ของแต่ละที่ แล้วกดบันทึกครั้งเดียว · ช่องที่ไม่แก้จะไม่เปลี่ยน · ระบบบันทึกส่วนต่างเป็นรายการ "ปรับยอด" ให้เอง · <b>สโตร์</b> = ตั้งยอดคลังโรงแรม (คลังแม่บ้านจะถูกตั้งเป็น 0) · <b>รอซัก/ส่งซัก</b> = ยอดยกมา รวมกับใบเก็บผ้า/ใบส่งซักจริง (กรอกยอดรวมที่ต้องการ ระบบปรับส่วนต่างให้) · <b>ยอดเต็ม</b> = ยอดทะเบียนผ้าทั้งหมด</p>
+  return `<div class="card"><h3>กรอกยอดปัจจุบัน</h3><p class="hint">กรอก <b>จำนวนที่มีอยู่จริงตอนนี้</b> ของแต่ละที่ แล้วกดบันทึกครั้งเดียว · ช่องที่ไม่แก้จะไม่เปลี่ยน · ระบบบันทึกส่วนต่างเป็นรายการ "ปรับยอด" ให้เอง · <b>คลังแม่บ้าน</b> = ยอดผ้าในคลังแม่บ้าน · <b>รอซัก/ส่งซัก</b> = ยอดยกมา รวมกับใบเก็บผ้า/ใบส่งซักจริง (กรอกยอดรวมที่ต้องการ ระบบปรับส่วนต่างให้) · <b>ยอดเต็ม</b> = ยอดทะเบียนผ้าทั้งหมด</p>
   <div class="ov"><table class="stk"><tr><th>รายการ</th>${C.map(c=>`<th${c[2]?` style="color:${c[2]}"`:''}>${c[1]}</th>`).join('')}<th>รวม<br>(ไม่รวมยอดเต็ม)</th></tr>
   ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${C.map(([k])=>{const v=curV(r,k);return `<td><input class="cur" id="cu_${r.it.id}_${k}" data-i="${r.it.id}" data-k="${k}" data-o="${v}" type="number" inputmode="numeric" value="${v}" aria-label="${esc(r.it.n)} ${k}" onfocus="this.select()" oninput="curUp('${r.it.id}')" style="width:58px"></td>`}).join('')}<td id="cc${r.it.id}"><b>${sum(C.filter(c=>c[0]!='full').map(c=>curV(r,c[0])))}</b></td></tr>`).join('')}</table></div>
   <button class="p" onclick="saveCur()">บันทึกยอดปัจจุบัน</button></div>`};
@@ -956,7 +956,7 @@ function saveCur(){
     if(!isFinite(t)||t===+e.dataset.o)return;
     const r=R[i],it=I.find(x=>x.id==i);if(!r||!it)return;c++;
     if(/^F\d$/.test(k)||k=='P')adj(i,k,t-r.b[k]);
-    else if(k=='H'){adj(i,'H',t-r.b.H);adj(i,'M',-r.b.M)}
+    else if(k=='M')adj(i,'M',t-r.b.M)
     else if(k=='R'){it.room=Math.max(0,t);cf=1}
     else if(k=='full'){const tc=S.moves.filter(m=>!m.void&&m.item==i&&(m.type=='buy'||m.type=='cut')).reduce((a,m)=>a+(m.d||0),0);it.tot=t-tc;cf=1}
     else if(k=='D'){const v=(+it.d0||0)+(t-r.D);if(v<0){it.d0=0;w.push(nm(i)+' (รอซัก ลดต่ำกว่านี้ไม่ได้ เพราะมีใบเก็บผ้าจริงอยู่)')}else it.d0=v;it.od=it.od||d;cf=1}
@@ -968,13 +968,13 @@ function saveCur(){
 V.store=()=>{const T=role=='hk'?[['ov','ภาพรวม'],['tr','โอนผ้า'],['mv','ประวัติ']]:[['ov','ภาพรวม'],['cur','กรอกยอดปัจจุบัน'],['tr','โอนผ้า'],['mv','ซื้อ/ตัดออก'],['cnt','ตรวจนับ'],['set','ตั้งค่าจำนวนผ้า']],st=T.some(t=>t[0]==D.st)?D.st:'ov';
   return `<div class="card" style="padding:8px;display:flex;gap:6px;flex-wrap:wrap">${T.map(([k,n])=>`<button class="s" style="${k==st?'background:#14323f;color:#fff':''}" onclick="D.st='${k}';clrFS();render()">${n}</button>`).join('')}</div>`+VS[st](role=='hk')};
 VS.ov=()=>{const R=stockRows(),T=k=>sum(R.map(r=>r[k])),bad=R.some(r=>LOC.some(l=>r.b[l[0]]<0));
-  return `<div class="card"><h3>คลังผ้า</h3><div class="k k4"><div>คลังโรงแรม<b>${T('H')}</b></div><div>คลังแม่บ้าน<b>${T('M')}</b></div><div>คลังบ้านพี่ดาว<b>${T('P')}</b></div><div>คลังชั้นรวม<b>${T('F')}</b></div></div>
+  return `<div class="card"><h3>คลังผ้า</h3><div class="k" style="grid-template-columns:repeat(3,1fr)"><div>คลังแม่บ้าน<b>${T('M')}</b></div><div>คลังบ้านพี่ดาว<b>${T('P')}</b></div><div>คลังชั้นรวม<b>${T('F')}</b></div></div>
   ${bad?'<div class="rem bad">⚠ มียอดติดลบ (ตัวเลขสีแดง) — ตรวจนับคลังนั้นที่แท็บ "ตรวจนับ" เพื่อปรับยอดให้ตรงของจริง</div>':''}<div style="margin-top:10px">${stockWhere(R)}</div>${role=='admin'?`<button class="p" style="background:#b42318;margin-top:10px" onclick="clearStock()">เคลียร์ยอดผ้าทั้งหมดเป็น 0</button><button class="p" style="background:#334155;margin-top:8px" onclick="closeOld()">ปิดใบเก่า (รอซัก/ส่งซัก → 0 ใบยังอยู่)</button>`:''}</div>
   <div class="card"><h3>คลังแต่ละชั้น</h3><p class="hint">ตัวเลข = ที่มีอยู่ / par · <span style="color:#b45309">สีส้ม = ต่ำกว่า par ต้องเติม</span></p><div class="ov"><table class="stk"><tr><th>รายการ</th>${Z.map((z,i)=>`<th style="color:${COL[i]}">${z}</th>`).join('')}</tr>
   ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${Z.map((_,z)=>{const v=r.b['F'+z],p=r.it.par[z]||0;return `<td style="white-space:nowrap;${v<0?'color:#b42318;font-weight:700':v<p?'color:#b45309;font-weight:700':''}">${v}${p?' / '+p:''}</td>`}).join('')}</tr>`).join('')}</table></div></div>`};
 // โอนผ้าระหว่างคลัง (หลายรายการในครั้งเดียว)
-const tfLocs=()=>role=='hk'?LOC.filter(l=>l[0]!='H'):LOC,
-  tfFrom=()=>tfLocs().some(l=>l[0]==D.tf)?D.tf:(role=='hk'||(D.tt||'')[0]=='F'?'M':'H'),tfTo=()=>{const f=tfFrom(),t=D.tt;return t&&t!=f&&tfLocs().some(l=>l[0]==t)?t:(f=='M'?'F0':'M')};
+const tfLocs=()=>LOC,
+  tfFrom=()=>tfLocs().some(l=>l[0]==D.tf)?D.tf:'M',tfTo=()=>{const f=tfFrom(),t=D.tt;return t&&t!=f&&tfLocs().some(l=>l[0]==t)?t:(f=='M'?'F0':'M')};
 VS.tr=()=>{const B=balances(),f=tfFrom(),t=tfTo(),Q_=D.tq||{},z=t[0]=='F'?+t.slice(1):-1;
   const sel=(v,fn,skipK,lb)=>`<label class="fl"><small>${lb}</small><select onchange="${fn}">${tfLocs().filter(l=>l[0]!=skipK).map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${n}</option>`).join('')}</select></label>`;
   return `<div class="card"><h3>โอนผ้าระหว่างคลัง</h3><div class="g2f">${sel(f,'D.tf=this.value;D.tq={};render()','','จาก')}${sel(t,'D.tt=this.value;D.tq={};render()',f,'ไปที่')}</div>
@@ -997,15 +997,15 @@ VS.mv=ro=>{const I=items(),L=S.moves.slice().reverse().sort((a,b)=>(b.date||'').
   <p><select id="mv_i" aria-label="รายการผ้า" style="width:100%">${I.map(it=>`<option value="${it.id}">${esc(it.n)}</option>`).join('')}</select></p>
   <p><label>จำนวน <input id="mv_q" type="number" inputmode="numeric" min="1" style="width:80px"></label> <input id="mv_n" placeholder="หมายเหตุ" aria-label="หมายเหตุ" style="width:100%;margin-top:6px"></p>
   <button class="p" onclick="addMv()">บันทึก</button></div>`}
-  <div class="card"><h3>ประวัติล่าสุด</h3>${L.map(m=>`<div style="padding:6px 0;border-bottom:1px solid #eee;${m.void?'opacity:.45;text-decoration:line-through':''}">${m.date} · ${esc(nm(m.item))} · ${m.type=='tr'?`<span class="tag ok">${m.q}</span> ${locN(m.from)} → ${locN(m.to)}`:`<span class="tag ${m.d<0?'':'ok'}">${m.d>0?'+':''}${m.d}</span> ${esc(MT[m.type]||m.type)} · ${locN(m.loc||'H')}`}${m.auto?' <small>(อัตโนมัติ)</small>':''}${m.note?' · '+esc(m.note):''} <small>${esc(m.by||'')}</small>${!ro&&!m.void?` <button class="s" onclick="voidMv('${m.id}')">ยกเลิก</button>`:''}</div>`).join('')||'<span class="em">ยังไม่มีรายการ</span>'}</div>`};
-VS.cnt=()=>{const B=balances(),l=LOC.some(x=>x[0]==D.cl)?D.cl:'H',I=allItems().filter(it=>!it.del||B[it.id][l]);return `<div class="card"><h3>ตรวจนับผ้า</h3><p class="hint">เลือกคลัง แล้วกรอกจำนวนที่นับได้จริง (เว้นว่าง = ไม่นับรายการนั้น) ระบบบันทึกส่วนต่างเป็นรายการปรับยอด · <b>เริ่มใช้ระบบครั้งแรก: กรอกยอดตั้งต้นของทุกคลังที่แท็บ "ตั้งค่าจำนวนผ้า" หรือตรวจนับทีละคลังที่นี่ก็ได้</b></p>
+  <div class="card"><h3>ประวัติล่าสุด</h3>${L.map(m=>`<div style="padding:6px 0;border-bottom:1px solid #eee;${m.void?'opacity:.45;text-decoration:line-through':''}">${m.date} · ${esc(nm(m.item))} · ${m.type=='tr'?`<span class="tag ok">${m.q}</span> ${locN(m.from)} → ${locN(m.to)}`:`<span class="tag ${m.d<0?'':'ok'}">${m.d>0?'+':''}${m.d}</span> ${esc(MT[m.type]||m.type)} · ${locN(m.loc||'M')}`}${m.auto?' <small>(อัตโนมัติ)</small>':''}${m.note?' · '+esc(m.note):''} <small>${esc(m.by||'')}</small>${!ro&&!m.void?` <button class="s" onclick="voidMv('${m.id}')">ยกเลิก</button>`:''}</div>`).join('')||'<span class="em">ยังไม่มีรายการ</span>'}</div>`};
+VS.cnt=()=>{const B=balances(),l=LOC.some(x=>x[0]==D.cl)?D.cl:'M',I=allItems().filter(it=>!it.del||B[it.id][l]);return `<div class="card"><h3>ตรวจนับผ้า</h3><p class="hint">เลือกคลัง แล้วกรอกจำนวนที่นับได้จริง (เว้นว่าง = ไม่นับรายการนั้น) ระบบบันทึกส่วนต่างเป็นรายการปรับยอด · <b>เริ่มใช้ระบบครั้งแรก: กรอกยอดตั้งต้นของทุกคลังที่แท็บ "ตั้งค่าจำนวนผ้า" หรือตรวจนับทีละคลังที่นี่ก็ได้</b></p>
   <div class="g2f"><label class="fl"><small>คลัง</small><select onchange="D.cl=this.value;clrFS();render()">${LOC.map(([k,n])=>`<option value="${k}" ${k==l?'selected':''}>${n}</option>`).join('')}</select></label><label class="fl"><small>ผู้นับ</small><input value="${esc(D.by||'')}" oninput="D.by=this.value"></label></div>
   <div class="ov" style="margin-top:8px"><table><tr><th>รายการ</th><th>ในระบบ</th><th>นับได้</th><th>ต่าง</th></tr>${I.map(it=>`<tr><td class="l">${esc(it.n)}</td><td>${B[it.id][l]}</td><td><input class="ctv" data-i="${it.id}" id="ct${it.id}" type="number" inputmode="numeric" min="0" aria-label="นับได้ ${esc(it.n)}" style="width:70px" oninput="ctUp('${it.id}',${B[it.id][l]})"></td><td id="cd${it.id}"></td></tr>`).join('')}</table></div>
   <button class="p" onclick="saveCnt('${l}')">บันทึกผลตรวจนับ ${locN(l)}</button></div>`};
 VS.set=()=>{const I=D.cfg||allItems(),del=I.map((it,k)=>[it,k]).filter(x=>x[0].del),T=I.length-del.length;let n=0;
   const num=(lb,v,call,col)=>`<label><small${col?` style="color:${col};font-weight:700"`:''}>${lb}</small><input type="number" inputmode="numeric" min="0" value="${v||0}" aria-label="${lb}" onfocus="this.select()" oninput="${call}"></label>`,
     CL=LOC.filter(l=>l[0][0]!='F'),FL=LOC.filter(l=>l[0][0]=='F');
-  return `<div class="card"><h3>ตั้งค่าจำนวนผ้า / par</h3>${D.cfg?'<div class="rem warn">● มีการแก้ไขที่ยังไม่ได้กดบันทึก</div>':''}<p class="hint">กรอก <b>ยอดตั้งต้น</b> = จำนวนผ้าที่มีอยู่จริงในแต่ละคลังตอนเริ่มใช้ระบบ (คลังโรงแรม / แม่บ้าน / บ้านพี่ดาว / แต่ละชั้น) · หลังเริ่มใช้แล้ว ให้ปรับยอดผ่าน "โอนผ้า" "ซื้อ/ตัดออก" หรือ "ตรวจนับ" (ถ้าแก้ยอดตั้งต้นย้อนหลัง ยอดปัจจุบันจะขยับตามส่วนต่างทันที) · par = จำนวนมาตรฐานประจำแต่ละชั้น · การเพิ่ม/ลบ/แก้ไข/สลับตำแหน่ง (▲▼) มีผลเมื่อกด "บันทึก" · ลำดับที่จัดไว้ใช้ทุกหน้าและ PDF</p>
+  return `<div class="card"><h3>ตั้งค่าจำนวนผ้า / par</h3>${D.cfg?'<div class="rem warn">● มีการแก้ไขที่ยังไม่ได้กดบันทึก</div>':''}<p class="hint">กรอก <b>ยอดตั้งต้น</b> = จำนวนผ้าที่มีอยู่จริงในแต่ละคลังตอนเริ่มใช้ระบบ (คลังแม่บ้าน / บ้านพี่ดาว / แต่ละชั้น) · หลังเริ่มใช้แล้ว ให้ปรับยอดผ่าน "โอนผ้า" "ซื้อ/ตัดออก" หรือ "ตรวจนับ" (ถ้าแก้ยอดตั้งต้นย้อนหลัง ยอดปัจจุบันจะขยับตามส่วนต่างทันที) · par = จำนวนมาตรฐานประจำแต่ละชั้น · การเพิ่ม/ลบ/แก้ไข/สลับตำแหน่ง (▲▼) มีผลเมื่อกด "บันทึก" · ลำดับที่จัดไว้ใช้ทุกหน้าและ PDF</p>
   ${I.map((it,k)=>it.del?'':`<div class="ic pc" id="pc${k}"><div class="ih"><b>รายการที่ ${++n}</b><span style="display:flex;gap:6px"><button type="button" class="s" aria-label="เลื่อนรายการที่ ${n} ขึ้น" onclick="moveItem(${k},-1)"${n==1?' disabled':''}>▲</button><button type="button" class="s" aria-label="เลื่อนรายการที่ ${n} ลง" onclick="moveItem(${k},1)"${n==T?' disabled':''}>▼</button><button type="button" class="s" style="color:#b42318" aria-label="ลบรายการที่ ${n}" onclick="delItem(${k})">✕ ลบ</button></span></div>
   <textarea class="pnm" rows="1" aria-label="ชื่อรายการ" placeholder="ชื่อรายการผ้า" onkeydown="if(event.key==='Enter')event.preventDefault()" oninput="ed(${k},'n',this.value.replace(/\\n/g,' '));grow(this)">${esc(it.n)}</textarea>
   <span class="pcap">ยอดตั้งต้น — คลังส่วนกลาง</span><div class="pgr g3">${CL.map(([l,nm_])=>num(nm_.replace('คลัง',''),ini(it,l),`edi(${k},'${l}',+this.value)`)).join('')}</div>
@@ -1041,7 +1041,7 @@ function saveCnt(l){const B=balances();let n=0,c=0;document.querySelectorAll('.c
   if(!c)return alert('ยังไม่ได้กรอกจำนวนที่นับได้');clrFS();render();toast(n?'✓ บันทึกส่วนต่าง '+n+' รายการ':'✓ ยอดตรงทุกรายการที่นับ',1)}
 function ed(k,f,v,z){draft();if(z==null)D.cfg[k][f]=v;else D.cfg[k].par[z]=v}
 // แก้ยอดตั้งต้นของคลัง l (H/M ใช้ฟิลด์เดิม stock/stockM · คลังอื่นใช้ i0)
-function edi(k,l,v){draft();const it=D.cfg[k];v=Math.max(0,Math.round(+v||0));if(l=='H')it.stock=v;else if(l=='M')it.stockM=v;else(it.i0=it.i0||{})[l]=v;const e=$('tt'+k);if(e)e.textContent=sum(LOC.map(x=>ini(it,x[0])))}
+function edi(k,l,v){draft();const it=D.cfg[k];v=Math.max(0,Math.round(+v||0));if(l=='M'){it.stockM=v;it.stock=0}else(it.i0=it.i0||{})[l]=v;const e=$('tt'+k);if(e)e.textContent=sum(LOC.map(x=>ini(it,x[0])))}
 function resetNames(){const I=JSON.parse(JSON.stringify(allItems()));DEF.forEach(d=>{const x=I.find(y=>y.id==d.id);if(x)x.n=d.n;else I.push(d)});D.cfg=null;up('cfg',{id:'cfg',items:I});render()}
 function saveCfg(){if(!D.cfg)return alert('ยังไม่มีการแก้ไข');const I=D.cfg,cur=allItems(),A=I.filter(it=>!it.del);
   A.forEach(it=>it.n=it.n.trim());
