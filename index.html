@@ -837,11 +837,38 @@ const neg=v=>v<0?' style="color:#b42318;font-weight:700"':'';
 function stockTable(R){const K=['H','M','P','F','D','S','all','R','C','full','X'],xf=v=>v>0?'ขาด '+v:v<0?'เกิน '+(-v):'';return `<div class="ov"><table class="stk"><tr><th>รายการ</th><th>คลัง<br>โรงแรม</th><th>คลัง<br>แม่บ้าน</th><th>คลัง<br>บ้านพี่ดาว</th><th>คลังชั้น<br>รวม</th><th>รอ<br>ส่งซัก</th><th>ที่<br>ร้าน</th><th>รวม<br>นอกห้องพัก</th><th>ในห้อง<br>พัก</th><th>นับได้<br>รวม</th><th>ยอดเต็ม<br>(ทะเบียน)</th><th>ขาด<br>/เกิน</th></tr>
   ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${K.map(k=>`<td${k=='X'?(r[k]?' style="color:#b42318;font-weight:700"':''):neg(r[k])}>${k=='full'?'<b>'+r[k]+'</b>':k=='X'?xf(r[k]):r[k]}</td>`).join('')}</tr>`).join('')}
   <tr><td class="l"><b>รวม</b></td>${K.map(k=>`<td><b>${k=='X'?xf(sum(R.map(r=>r[k]))):sum(R.map(r=>r[k]))}</b></td>`).join('')}</tr></table></div>`}
+// ตารางที่อยู่ผ้า (หน้าภาพรวมคลัง): F1-F5 / Pool / ในห้องพัก / รอซัก / ส่งซัก / สโตร์ / พี่ดาว / รวม / ยอดเต็ม
+function stockWhere(R){
+  const C=[...Z.map((z,i)=>[i<5?'F'+(i+1):'Pool',r=>r.b['F'+i],COL[i]]),
+    ['ในห้องพัก',r=>r.R],['รอซัก',r=>r.D],['ส่งซัก',r=>r.S],['สโตร์',r=>r.H+r.M],['พี่ดาว',r=>r.P],['รวม',r=>r.C],['ยอดเต็ม',r=>r.full]],
+    E=C.length-2,
+    td=(v,k,b)=>{const s=[];if(v<0)s.push('color:#b42318;font-weight:700');else if(k>=E||b)s.push('font-weight:700');if(k>=E)s.push('background:#f1f5f9');if(!v)s.push('color:#b6bdc4');return `<td${s.length?` style="${s.join(';')}"`:''}>${v}</td>`};
+  return `<div class="ov"><table class="stk"><tr><th>รายการ</th>${C.map(c=>`<th${c[2]?` style="color:${c[2]}"`:''}>${c[0]}</th>`).join('')}</tr>
+  ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${C.map((c,k)=>td(c[1](r),k)).join('')}</tr>`).join('')}
+  <tr><td class="l"><b>รวม</b></td>${C.map((c,k)=>td(sum(R.map(c[1])),k,1)).join('')}</tr></table></div>
+  <p class="hint" style="margin-top:6px">สโตร์ = คลังโรงแรม + คลังแม่บ้าน · รวม = F1-F5 + Pool + ในห้องพัก + รอซัก + ส่งซัก + สโตร์ + พี่ดาว · ยอดเต็ม = ยอดทะเบียนผ้าทั้งหมด (ตั้งที่ "ตั้งค่าจำนวนผ้า") · ปรับยอดแต่ละที่ผ่าน "โอนผ้า" / "ตรวจนับ" / "ซื้อ/ตัดออก"</p>`}
+// เคลียร์ยอดผ้าทั้งหมดเป็น 0 (แอดมิน) — ยอดคลัง/ชั้น/Pool/พี่ดาว ปรับด้วยรายการ "ปรับยอด" (ประวัติเดิมไม่หาย) · ในห้องพัก/ยอดเต็ม ตั้งเป็น 0
+async function clearStock(){
+  if(role!='admin')return alert('เฉพาะแอดมินเท่านั้น');
+  if(!await ask('เคลียร์ยอดผ้าทั้งหมดเป็น 0: สโตร์ พี่ดาว ทุกชั้น Pool ในห้องพัก และยอดเต็ม (ราคา/par/ประวัติรายการเดิมยังอยู่) ย้อนกลับไม่ได้ แนะนำให้สำรองข้อมูลก่อน ดำเนินการต่อ?'))return;
+  if(await ask('ล้างยอด "รอซัก" และ "ส่งซัก" ด้วยไหม? ตกลง = ลบใบเก็บผ้า ใบส่งซัก ใบรับคืน เคส ค่าใช้จ่าย ปิดยอด (เหมือนปุ่ม "ล้างข้อมูลการใช้งาน") · ยกเลิก = เคลียร์เฉพาะที่เหลือ ไม่แตะรอซัก/ส่งซัก')){
+    await resetData('data');
+    if(S.logs.length||S.sends.length||S.rets.length||S.cases.length)return; // ล้างไม่สำเร็จ/ยกเลิก → หยุด ไม่เคลียร์ต่อ
+  }
+  const put=(c,r)=>{const a=S[c],i=a.findIndex(x=>x.id==r.id);i<0?a.push(r):a[i]=r;Q.push({c,r})};
+  // ในห้องพัก + ยอดเต็ม = 0 · ยกเลิกรายการซื้อ/ตัดออกเดิม (ไม่งั้นยอดเต็มเด้งกลับ)
+  const I=JSON.parse(JSON.stringify(allItems()));I.forEach(it=>{it.room=0;it.tot=0});D.cfg=null;put('cfg',{id:'cfg',items:I});
+  S.moves.forEach(m=>{if(!m.void&&(m.type=='buy'||m.type=='cut')){m.void=1;put('moves',m)}});
+  // ทุกคลัง → 0 ด้วยรายการปรับยอด
+  const B=balances();let n=0;
+  allItems().forEach(it=>LOC.forEach(([l])=>{const v=B[it.id][l];if(v)put('moves',{id:uid()+(n++).toString(36),date:today(),item:it.id,type:'adj',loc:l,d:-v,auto:1,note:'เคลียร์ยอดผ้าทั้งหมดเป็น 0',by:'ระบบ'})}));
+  save();flush();D.st='ov';clrFS();render();
+  const left=stockRows().some(r=>r.D||r.S);toast('✓ เคลียร์ยอดผ้าเป็น 0 แล้ว'+(left?' (รอซัก/ส่งซักยังมียอด)':''),1)}
 V.store=()=>{const T=role=='hk'?[['ov','ภาพรวม'],['tr','โอนผ้า'],['mv','ประวัติ']]:[['ov','ภาพรวม'],['tr','โอนผ้า'],['mv','ซื้อ/ตัดออก'],['cnt','ตรวจนับ'],['set','ตั้งค่าจำนวนผ้า']],st=T.some(t=>t[0]==D.st)?D.st:'ov';
   return `<div class="card" style="padding:8px;display:flex;gap:6px;flex-wrap:wrap">${T.map(([k,n])=>`<button class="s" style="${k==st?'background:#14323f;color:#fff':''}" onclick="D.st='${k}';clrFS();render()">${n}</button>`).join('')}</div>`+VS[st](role=='hk')};
 VS.ov=()=>{const R=stockRows(),T=k=>sum(R.map(r=>r[k])),bad=R.some(r=>LOC.some(l=>r.b[l[0]]<0));
   return `<div class="card"><h3>คลังผ้า</h3><div class="k k4"><div>คลังโรงแรม<b>${T('H')}</b></div><div>คลังแม่บ้าน<b>${T('M')}</b></div><div>คลังบ้านพี่ดาว<b>${T('P')}</b></div><div>คลังชั้นรวม<b>${T('F')}</b></div></div>
-  ${bad?'<div class="rem bad">⚠ มียอดติดลบ (ตัวเลขสีแดง) — ตรวจนับคลังนั้นที่แท็บ "ตรวจนับ" เพื่อปรับยอดให้ตรงของจริง</div>':''}<div style="margin-top:10px">${stockTable(R)}</div></div>
+  ${bad?'<div class="rem bad">⚠ มียอดติดลบ (ตัวเลขสีแดง) — ตรวจนับคลังนั้นที่แท็บ "ตรวจนับ" เพื่อปรับยอดให้ตรงของจริง</div>':''}<div style="margin-top:10px">${stockWhere(R)}</div>${role=='admin'?`<button class="p" style="background:#b42318;margin-top:10px" onclick="clearStock()">เคลียร์ยอดผ้าทั้งหมดเป็น 0</button>`:''}</div>
   <div class="card"><h3>คลังแต่ละชั้น</h3><p class="hint">ตัวเลข = ที่มีอยู่ / par · <span style="color:#b45309">สีส้ม = ต่ำกว่า par ต้องเติม</span></p><div class="ov"><table class="stk"><tr><th>รายการ</th>${Z.map((z,i)=>`<th style="color:${COL[i]}">${z}</th>`).join('')}</tr>
   ${R.map(r=>`<tr><td class="l">${esc(r.it.n)}</td>${Z.map((_,z)=>{const v=r.b['F'+z],p=r.it.par[z]||0;return `<td style="white-space:nowrap;${v<0?'color:#b42318;font-weight:700':v<p?'color:#b45309;font-weight:700':''}">${v}${p?' / '+p:''}</td>`}).join('')}</tr>`).join('')}</table></div></div>`};
 // โอนผ้าระหว่างคลัง (หลายรายการในครั้งเดียว)
