@@ -400,7 +400,7 @@ const sendDocs=()=>{const L=S.sends.slice(-8).reverse(),O=sendOut();
 // ใบเก็บผ้าล่าสุดรายวัน (แท็บ) — รวมทุกชั้นของแต่ละวัน เปิด PDF A4 ได้
 function dayDocs(){const by={};S.logs.forEach(l=>{(by[l.date]=by[l.date]||[]).push(l)});
   const PS=new Set(pendLogs().map(x=>x.l.id)),ds=Object.keys(by).sort().reverse().slice(0,10),
-  card=`<div class="card"><h3>ใบเก็บผ้าล่าสุดรายวัน</h3>${ds.map(d=>{const L=by[d],n=sum(L.map(l=>sum(Object.values(l.q)))),sent=L.every(l=>!PS.has(l.id));return `<div style="padding:4px 0">${d} · ${L.length} ชั้น · ${n} ชิ้น ${sent?'<span class="tag ok">ส่งซักแล้ว</span>':''} <button class="s" onclick="openPdf('day',{date:'${d}'})">📄 เปิด PDF A4</button>${role=='admin'?` <button class="s" style="color:#b42318" onclick="delDay('${d}')">🗑 ลบ</button>`:''}</div>`}).join('')||'<span class="em">ยังไม่มีใบเก็บผ้า</span>'}</div>`;
+  card=`<div class="card"><h3>ใบเก็บผ้าล่าสุดรายวัน</h3>${ds.map(d=>{const L=by[d],n=sum(L.map(l=>sum(Object.values(l.q)))),sent=L.every(l=>!PS.has(l.id));return `<div style="padding:4px 0">${d} · ${L.length} ชั้น · ${n} ชิ้น ${sent?'<span class="tag ok">ส่งซักแล้ว</span>':''} <button class="s" onclick="openPdf('day',{date:'${d}'})">📄 เปิด PDF A4</button>${L.some(l=>l.edits&&l.edits.length)?' <span class="tag">แก้ไขแล้ว</span>':''}${role=='admin'?` <button class="s" onclick="editDay('${d}')">✏️ แก้ไข</button> <button class="s" style="color:#b42318" onclick="delDay('${d}')">🗑 ลบ</button>`:''}</div>`}).join('')||'<span class="em">ยังไม่มีใบเก็บผ้า</span>'}</div>`;
   return tabsBar('col',[['dd',`🗓 ใบเก็บผ้าล่าสุดรายวัน${ds.length?' ('+ds.length+')':''}`,card]])}
 // แท็บเล็กๆ: กดแล้วแสดงการ์ดนั้น กดซ้ำเพื่อซ่อน
 function tabsBar(g,L){D.tb=D.tb||{};const a=D.tb[g];return `<div class="tabbar">${L.map(([k,l])=>`<button type="button" class="tabp${a==k?' on':''}" aria-expanded="${a==k}" onclick="tabT('${g}','${k}')">${l}</button>`).join('')}</div>${L.filter(x=>x[0]==a).map(x=>x[2]).join('')}`}
@@ -487,6 +487,36 @@ async function delSend(id){if(role!='admin')return alert('เฉพาะแอ�
   if(!await ask('ลบใบส่งซัก '+s.no+' ('+sum(Object.values(s.lines))+' ชิ้น)?\nยอดจะกลับไปเป็นยอดรอส่งซัก · ย้อนกลับไม่ได้'))return;
   S.logs.filter(l=>l.sendId==id).forEach(l=>{delete l.sendId;up('logs',l)}); // ใบแบบเดิม: ปล่อยใบเก็บผ้ากลับเป็นรอส่ง
   delDoc('sends',s);render();toast('✓ ลบใบส่งซักแล้ว',1)}
+// ---- แอดมินแก้ไขใบเก็บผ้ารายวัน (แก้ยอดรายชนิด × รายชั้น · ห้ามต่ำกว่ายอดที่ใบส่งซักตัดไปแล้ว · บังคับระบุเหตุผล · เก็บประวัติ) ----
+function editDay(d){if(role!='admin')return alert('เฉพาะแอดมินเท่านั้น');const L=S.logs.filter(l=>l.date==d);if(!L.length)return;
+  const byZ={};L.forEach(l=>byZ[l.z]=l);const U=usedQ(),I=allItems().filter(it=>!it.del||L.some(l=>l.q[it.id])),
+    H=[...new Set([].concat(...L.map(l=>(l.edits||[]).map(e=>`${e.at}: ${esc(e.w)}`))))].join('<br>');
+  const dv=document.createElement('div');dv.id='em';dv.className='md';
+  dv.innerHTML=`<div class="mb" role="dialog" aria-label="แก้ไขใบเก็บผ้ารายวัน" style="max-width:560px;max-height:92vh;overflow:auto"><b>แก้ไขใบเก็บผ้ารายวัน ${esc(d)}</b>
+  <div class="ov"><table><tr><th>รายการ</th>${Z.map(z=>`<th>${esc(z.replace('ชั้น ',''))}</th>`).join('')}</tr>${I.map(it=>`<tr><td class="l">${esc(it.n)}</td>${Z.map((_,z)=>{const l=byZ[z],v=l&&l.q[it.id]||0,u=l&&(U[l.id]||{})[it.id]||0;return `<td><input type="number" min="${u}" inputmode="numeric" data-i="${it.id}" data-z="${z}" value="${v||''}" aria-label="${esc(it.n)} ${esc(Z[z])}" style="width:52px;text-align:center"${u?` title="ถูกตัดยอดส่งซักแล้ว ${u} ชิ้น — ลดต่ำกว่านี้ไม่ได้"`:''}></td>`}).join('')}</tr>`).join('')}</table></div>
+  <p class="hint">ช่องว่าง/0 = ไม่มีผ้า · ลดต่ำกว่ายอดที่ใบส่งซักตัดไปแล้วไม่ได้ (ต้องแก้/ลบใบส่งซักก่อน)</p>
+  <input id="emw" placeholder="เหตุผลที่แก้ไข (บังคับ)" aria-label="เหตุผลที่แก้ไข" style="width:100%">${H?`<p class="hint">ประวัติแก้ไข<br>${H}</p>`:''}
+  <div class="mr"><button class="s" onclick="$('em').remove()">ยกเลิก</button><button class="p" onclick="saveEditDay('${d}')">บันทึกการแก้ไข</button></div></div>`;
+  document.body.appendChild(dv)}
+function saveEditDay(d){if(role!='admin')return;const L=S.logs.filter(l=>l.date==d);if(!L.length)return;
+  const w=($('emw').value||'').trim();if(!w)return alert('กรุณาระบุเหตุผลที่แก้ไข');
+  const byZ={};L.forEach(l=>byZ[l.z]=l);const U=usedQ(),N={};
+  document.querySelectorAll('#em input[data-i]').forEach(e=>{const v=Math.max(0,Math.floor(+e.value||0));if(v)(N[e.dataset.z]=N[e.dataset.z]||{})[e.dataset.i]=v});
+  let ch=0;const bad=[];
+  Z.forEach((_,z)=>{const l=byZ[z],o=l?l.q:{},n=N[z]||{};
+    [...new Set([...Object.keys(o),...Object.keys(n)])].forEach(i=>{const a=o[i]||0,b=n[i]||0;if(a!=b)ch=1;const u=l?((U[l.id]||{})[i]||0):0;if(b<u)bad.push(nm(i)+' '+Z[z]+' (ถูกตัดยอดแล้ว '+u+')')})});
+  if(!ch)return alert('ยังไม่ได้แก้ตัวเลข');
+  if(bad.length)return alert('แก้ไม่ได้: ยอดต่ำกว่าที่ใบส่งซักตัดไปแล้ว\n'+bad.join('\n')+'\nแก้/ลบใบส่งซักที่เกี่ยวข้องก่อน');
+  const base=L[0],gone=[];
+  Z.forEach((_,z)=>{const l=byZ[z],n=N[z]||{},has=Object.keys(n).length;
+    if(l){const o={...l.q};if(JSON.stringify(o)==JSON.stringify(n))return;
+      if(!has){gone.push(l);delDoc('logs',l);return}
+      l.q=n;if(l.n)Object.keys(l.n).forEach(i=>{if(!n[i])delete l.n[i]});
+      (l.edits=l.edits||[]).push({at:today(),w,o,n});up('logs',l)}
+    else if(has){up('logs',{id:uid(),wh:base.wh,date:d,z,q:n,n:{},sig:'',sn:base.sn,sd:base.sd,by:base.by||'',edits:[{at:today(),w,o:{},n}]})}});
+  const rest=S.logs.filter(l=>l.date==d); // ถ้าใบที่ถือลายเซ็นถูกลบ → ย้ายลายเซ็นไปใบที่เหลือ
+  const sg=gone.find(l=>l.sig);if(sg&&rest.length&&!rest.some(l=>l.sig)){rest[0].sig=sg.sig;rest[0].sn=sg.sn;rest[0].sd=sg.sd;up('logs',rest[0])}
+  $('em').remove();render();toast('✓ แก้ไขใบเก็บผ้ารายวันแล้ว',1)}
 async function delDay(d){if(role!='admin')return alert('เฉพาะแอดมินเท่านั้น');const L=S.logs.filter(l=>l.date==d);if(!L.length)return;
   const U=usedQ();if(L.some(l=>sum(Object.values(U[l.id]||{}))>0))return alert('ลบไม่ได้: ใบเก็บผ้าวันที่ '+d+' ถูกตัดยอดไปในใบส่งซักแล้ว\nลบ (หรือแก้ไข) ใบส่งซักที่เกี่ยวข้องก่อน');
   if(!await ask('ลบใบเก็บผ้าวันที่ '+d+' ทั้งหมด ('+L.length+' ชั้น · '+sum(L.map(l=>sum(Object.values(l.q))))+' ชิ้น)?\nย้อนกลับไม่ได้'))return;
